@@ -1,40 +1,37 @@
-import type { ApiErrorResponse, Tender, TendersResponse } from "../types/tender";
+import { retry, fetchBaseQuery } from "@reduxjs/toolkit/query";
+import { createApi } from "@reduxjs/toolkit/query/react";
+import type { Tender, TendersResponse } from "../types/tender";
 
-export const TENDERS_ENDPOINT = "/api/tenders";
-
-export class TendersApiError extends Error {
-  readonly status: number | null;
-
-  constructor(message: string, status: number | null = null) {
-    super(message);
-    this.name = "TendersApiError";
-    this.status = status;
-  }
-}
-
-async function readErrorMessage(response: Response): Promise<string> {
-  try {
-    const body = (await response.json()) as Partial<ApiErrorResponse>;
-    return body.error?.message ?? response.statusText;
-  } catch {
-    return response.statusText;
-  }
-}
-
-/** Client-side gateway to `GET /api/tenders`. */
-export async function fetchTenders(signal?: AbortSignal): Promise<Tender[]> {
-  const response = await fetch(TENDERS_ENDPOINT, {
-    signal,
+/** Retry transient failures once before surfacing an error to the UI. */
+const baseQuery = retry(
+  fetchBaseQuery({
+    baseUrl: "/api",
     headers: { Accept: "application/json" },
-  });
+  }),
+  { maxRetries: 1 },
+);
 
-  if (!response.ok) {
-    throw new TendersApiError(await readErrorMessage(response), response.status);
-  }
+/**
+ * RTK Query client for the tenders API. This is the only place that talks
+ * to `GET /api/tenders`; components consume it through `useTendersQuery`.
+ */
+export const tendersApi = createApi({
+  reducerPath: "tendersApi",
+  baseQuery,
+  // The dataset is static: keep it cached for a while after the last subscriber leaves.
+  keepUnusedDataFor: 300,
+  refetchOnFocus: false,
+  endpoints: (builder) => ({
+    getTenders: builder.query<Tender[], void>({
+      query: () => "/tenders",
+      transformResponse: (response: TendersResponse): Tender[] => {
+        if (!Array.isArray(response?.data)) {
+          throw new Error("Malformed tenders response.");
+        }
+        return response.data;
+      },
+    }),
+  }),
+});
 
-  const body = (await response.json()) as Partial<TendersResponse>;
-  if (!Array.isArray(body.data)) {
-    throw new TendersApiError("Malformed tenders response.", response.status);
-  }
-  return body.data;
-}
+export const { useGetTendersQuery } = tendersApi;

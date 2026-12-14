@@ -1,38 +1,34 @@
 "use client";
 
-import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { createLocalStorageStore } from "@/lib/local-storage-store";
-import { parseSavedIds, toggleSavedId } from "../utils/saved-ids";
-
-const EMPTY: readonly string[] = [];
-
-const savedStore = createLocalStorageStore<readonly string[]>({
-  key: "tender-explorer.saved-tenders",
-  fallback: EMPTY,
-  parse: parseSavedIds,
-  serialize: (ids) => JSON.stringify(ids),
-});
+import { useCallback } from "react";
+import { useAppDispatch, useAppSelector, useAppStore } from "@/store/hooks";
+import {
+  selectSavedHydrated,
+  selectSavedIdSet,
+} from "../store/saved-tenders-selectors";
+import { saveTender, unsaveTender } from "../store/saved-tenders-slice";
 
 /**
- * Saved tender ids, persisted in localStorage.
- * Empty on the server and during hydration, then restored from storage.
+ * Saved tender ids from the Redux store, shared by every page and component.
+ * Empty until `hydrated` is true (ids are restored from localStorage after mount).
  */
 export function useSavedTenders() {
-  const ids = useSyncExternalStore(
-    savedStore.subscribe,
-    savedStore.getSnapshot,
-    savedStore.getServerSnapshot,
-  );
-  const savedIds = useMemo<ReadonlySet<string>>(() => new Set(ids), [ids]);
+  const dispatch = useAppDispatch();
+  const store = useAppStore();
+  const savedIds = useAppSelector(selectSavedIdSet);
+  const hydrated = useAppSelector(selectSavedHydrated);
 
   const isSaved = useCallback((id: string) => savedIds.has(id), [savedIds]);
 
   /** Toggles an id and returns whether it is saved afterwards. */
-  const toggle = useCallback((id: string): boolean => {
-    const next = toggleSavedId(savedStore.getSnapshot(), id);
-    savedStore.set(next);
-    return next.includes(id);
-  }, []);
+  const toggle = useCallback(
+    (id: string): boolean => {
+      const wasSaved = store.getState().savedTenders.ids.includes(id);
+      dispatch(wasSaved ? unsaveTender(id) : saveTender(id));
+      return !wasSaved;
+    },
+    [dispatch, store],
+  );
 
-  return { savedIds, isSaved, toggle };
+  return { savedIds, hydrated, isSaved, toggle };
 }

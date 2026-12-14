@@ -1,15 +1,12 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { fetchTenders } from "../services/tenders-api";
+import { useGetTendersQuery } from "../services/tenders-api";
 
-export const TENDERS_QUERY_KEY = ["tenders"] as const;
-
+/**
+ * Thin facade over the RTK Query hook so components depend on a small,
+ * stable shape (`isPending` = no data yet, first load in flight).
+ */
 export function useTendersQuery() {
-  return useQuery({
-    queryKey: TENDERS_QUERY_KEY,
-    queryFn: ({ signal }) => fetchTenders(signal),
-    // The dataset is static, so there is no need to refetch on every focus.
-    staleTime: 5 * 60 * 1000,
-  });
+  const { data, isLoading, isError, isFetching, refetch } = useGetTendersQuery();
+  return { data, isPending: isLoading, isError, isFetching, refetch };
 }

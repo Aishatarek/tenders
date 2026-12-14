@@ -1,29 +1,33 @@
 "use client";
 
-import { RotateCcw, SearchX, TriangleAlert } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { RotateCcw, SearchX } from "lucide-react";
+import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { StateMessage } from "@/components/ui/state-message";
 import { useLocale } from "@/contexts/locale-context";
+import { useSaveFeedback } from "../hooks/use-save-feedback";
 import { useSavedTenders } from "../hooks/use-saved-tenders";
 import { useTenderQueryParams } from "../hooks/use-tender-query-params";
 import { useTendersQuery } from "../hooks/use-tenders-query";
 import { processTenders } from "../utils/process-tenders";
 import { CategoryChart } from "./category-chart";
 import { ChartSkeleton, TenderListSkeleton } from "./explorer-skeletons";
-import { SaveToast, type SaveToastState } from "./save-toast";
+import { SaveToast } from "./save-toast";
 import { TenderFilters } from "./tender-filters";
 import { TenderList } from "./tender-list";
 import { TenderPagination } from "./tender-pagination";
+import { TendersErrorState } from "./tenders-error-state";
 
 export function TenderExplorer() {
   const { t, locale } = useLocale();
   const { query, update, reset } = useTenderQueryParams();
   const tendersQuery = useTendersQuery();
-  const { savedIds, toggle } = useSavedTenders();
-  const [toast, setToast] = useState<SaveToastState | null>(null);
+  const { savedIds, hydrated } = useSavedTenders();
+  const { toast, handleToggle: handleToggleSaved, dismissToast } = useSaveFeedback();
 
   const tenders = tendersQuery.data;
+  // The "saved only" view must wait for saved ids to be restored from storage.
+  const isLoading = tendersQuery.isPending || (query.savedOnly && !hydrated);
 
   // One pipeline feeds the list, pagination and chart, so they always agree.
   const processed = useMemo(
@@ -35,15 +39,6 @@ export function TenderExplorer() {
     () => (tenders ? tenders.filter((tender) => savedIds.has(tender.id)).length : 0),
     [tenders, savedIds],
   );
-
-  const handleToggleSaved = useCallback(
-    (tenderId: string) => {
-      const saved = toggle(tenderId);
-      setToast({ key: Date.now(), tenderId, saved });
-    },
-    [toggle],
-  );
-  const dismissToast = useCallback(() => setToast(null), []);
 
   return (
     <div className="space-y-6">
@@ -75,28 +70,13 @@ export function TenderExplorer() {
             ) : null}
           </div>
 
-          {tendersQuery.isPending ? (
+          {isLoading ? (
             <TenderListSkeleton />
           ) : tendersQuery.isError ? (
-            <StateMessage
-              role="alert"
-              tone="danger"
-              icon={TriangleAlert}
-              title={t("states.error.title")}
-              description={t("states.error.description")}
-            >
-              <Button
-                variant="primary"
-                onClick={() => void tendersQuery.refetch()}
-                disabled={tendersQuery.isFetching}
-              >
-                <RotateCcw
-                  aria-hidden="true"
-                  className={`size-4 ${tendersQuery.isFetching ? "animate-spin motion-reduce:animate-none" : ""}`}
-                />
-                {t(tendersQuery.isFetching ? "states.error.retrying" : "states.error.retry")}
-              </Button>
-            </StateMessage>
+            <TendersErrorState
+              isRetrying={tendersQuery.isFetching}
+              onRetry={() => void tendersQuery.refetch()}
+            />
           ) : processed && processed.page.totalItems === 0 ? (
             <StateMessage
               icon={SearchX}
@@ -129,7 +109,7 @@ export function TenderExplorer() {
         </section>
 
         <aside className="order-1 min-w-0 lg:sticky lg:top-24 lg:order-2">
-          {tendersQuery.isPending ? (
+          {isLoading ? (
             <ChartSkeleton />
           ) : processed ? (
             <CategoryChart counts={processed.categoryCounts} />
