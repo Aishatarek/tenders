@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_SIZE, getPageWindow, paginate } from "./paginate";
+import { PAGE_SIZE, getPageInfo, getPageWindow, paginate } from "./pagination";
 
 const items = Array.from({ length: 25 }, (_, i) => i + 1);
 
@@ -49,5 +49,18 @@ describe("getPageWindow", () => {
     expect(getPageWindow(1, 12)).toEqual([1, 2, "end-ellipsis", 12]);
     expect(getPageWindow(6, 12)).toEqual([1, "start-ellipsis", 5, 6, 7, "end-ellipsis", 12]);
     expect(getPageWindow(12, 12)).toEqual([1, "start-ellipsis", 11, 12]);
+  });
+});
+
+describe("getPageInfo", () => {
+  it("clamps the page and reports the item range", () => {
+    expect(getPageInfo(25, 99)).toMatchObject({ page: 3, totalPages: 3, firstItem: 21, lastItem: 25 });
+    expect(getPageInfo(25, 0)).toMatchObject({ page: 1, firstItem: 1, lastItem: 10 });
+    expect(getPageInfo(25, Number.NaN).page).toBe(1);
+  });
+
+  it("handles an empty list and custom page sizes", () => {
+    expect(getPageInfo(0, 4)).toMatchObject({ page: 1, totalPages: 1, firstItem: 0, lastItem: 0 });
+    expect(getPageInfo(25, 2, 5)).toMatchObject({ totalPages: 5, firstItem: 6, lastItem: 10 });
   });
 });

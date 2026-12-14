@@ -101,7 +101,8 @@ src/
       index.ts
   components/{layout,ui}/            header, language switcher, shell; button, select, skeleton, state message
   i18n/                              ar.json, en.json, typed translate()
-  lib/                               Intl formatters, date parsing
+  hooks/                             reusable hooks: usePagination, useDebouncedSearch
+  lib/                               Intl formatters, date parsing, pagination maths, useHydrated
 ```
 
 **Data pipeline.** `processTenders()` is the single path: `filter -> sort -> (category stats) -> paginate`. The list, pagination and chart all read its result, so they cannot disagree, and the chart is built from the pre-pagination set.

@@ -5,7 +5,7 @@ import {
   type Tender,
   type TenderCategory,
 } from "@/features/tenders/types";
-import { paginate, type Page } from "./paginate";
+import { paginate, type Page } from "@/lib/pagination";
 import type { SortOrder, TenderQuery } from "./query-params";
 
 /*

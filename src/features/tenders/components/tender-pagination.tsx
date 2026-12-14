@@ -2,13 +2,11 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale } from "@/features/locale";
-import { getPageWindow } from "@/features/tenders/utils/paginate";
+import type { Pagination } from "@/hooks/use-pagination";
 import { formatNumber } from "@/lib/format";
 
 interface TenderPaginationProps {
-  page: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
+  pagination: Pagination;
   /** Distinguishes the two pagination landmarks on one page. */
   label?: string;
 }
@@ -16,8 +14,9 @@ interface TenderPaginationProps {
 const STEP =
   "inline-flex size-11 items-center justify-center rounded-xl border border-line bg-white text-ink transition-colors hover:bg-brand-soft disabled:cursor-not-allowed disabled:text-muted/40 disabled:hover:bg-white";
 
-export function TenderPagination({ page, totalPages, onPageChange, label }: TenderPaginationProps) {
+export function TenderPagination({ pagination, label }: TenderPaginationProps) {
   const { t, locale } = useLocale();
+  const { page, totalPages, hasPrevious, hasNext, pageWindow, goTo, next, previous } = pagination;
   if (totalPages <= 1) return null;
 
   return (
@@ -28,8 +27,8 @@ export function TenderPagination({ page, totalPages, onPageChange, label }: Tend
       <button
         type="button"
         className={STEP}
-        disabled={page <= 1}
-        onClick={() => onPageChange(page - 1)}
+        disabled={!hasPrevious}
+        onClick={previous}
         aria-label={t("pagination.previous")}
       >
         {/* Points toward "previous" in both directions. */}
@@ -41,12 +40,12 @@ export function TenderPagination({ page, totalPages, onPageChange, label }: Tend
       </p>
 
       <ol className="hidden items-center gap-1.5 sm:flex">
-        {getPageWindow(page, totalPages).map((item) =>
+        {pageWindow.map((item) =>
           typeof item === "number" ? (
             <li key={item}>
               <button
                 type="button"
-                onClick={() => onPageChange(item)}
+                onClick={() => goTo(item)}
                 aria-label={t("pagination.page", { page: item })}
                 aria-current={item === page ? "page" : undefined}
                 className={`size-11 rounded-xl text-sm font-semibold tabular-nums transition-colors ${
@@ -69,8 +68,8 @@ export function TenderPagination({ page, totalPages, onPageChange, label }: Tend
       <button
         type="button"
         className={STEP}
-        disabled={page >= totalPages}
-        onClick={() => onPageChange(page + 1)}
+        disabled={!hasNext}
+        onClick={next}
         aria-label={t("pagination.next")}
       >
         <ChevronRight aria-hidden="true" className="size-5 rtl:rotate-180" />

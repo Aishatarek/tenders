@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { StateMessage } from "@/components/ui/state-message";
 import { buttonClasses } from "@/components/ui/button";
 import { useLocale } from "@/features/locale";
+import { usePagination } from "@/hooks/use-pagination";
 import { useSaveFeedback } from "@/features/saved-tenders";
 import { useSavedTenders } from "@/features/saved-tenders";
 import { useTenderQueryParams } from "@/features/tenders/hooks/use-tender-query-params";
@@ -41,6 +42,11 @@ export function SavedTendersView() {
   );
 
   const isLoading = tendersQuery.isPending || !hydrated;
+  const pagination = usePagination({
+    totalItems: processed?.page.totalItems ?? 0,
+    page: query.page,
+    onPageChange: (page) => update({ page }),
+  });
 
   return (
     <div className="space-y-6">
@@ -57,8 +63,7 @@ export function SavedTendersView() {
         </h2>
         <ResultsToolbar
           current="saved"
-          page={!isLoading && processed ? processed.page : null}
-          onPageChange={(page) => update({ page })}
+          pagination={!isLoading && processed ? pagination : null}
         />
 
         {isLoading && !tendersQuery.isError ? (
@@ -85,11 +90,7 @@ export function SavedTendersView() {
               savedIds={savedIds}
               onToggleSaved={handleToggle}
             />
-            <TenderPagination
-              page={processed.page.page}
-              totalPages={processed.page.totalPages}
-              onPageChange={(page) => update({ page })}
-            />
+            <TenderPagination pagination={pagination} />
           </>
         ) : null}
       </section>

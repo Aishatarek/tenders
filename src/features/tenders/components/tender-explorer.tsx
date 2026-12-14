@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { StateMessage } from "@/components/ui/state-message";
 import { useLocale } from "@/features/locale";
+import { usePagination } from "@/hooks/use-pagination";
 import { SaveToast, useSaveFeedback, useSavedTenders } from "@/features/saved-tenders";
 import { useSavedCount } from "@/features/tenders/hooks/use-saved-count";
 import { useTenderQueryParams } from "@/features/tenders/hooks/use-tender-query-params";
@@ -38,7 +39,11 @@ export function TenderExplorer() {
     [tenders, query, locale, savedIds],
   );
 
-  const goToPage = (page: number) => update({ page });
+  const pagination = usePagination({
+    totalItems: processed?.page.totalItems ?? 0,
+    page: query.page,
+    onPageChange: (page) => update({ page }),
+  });
 
   return (
     <div className="space-y-6">
@@ -67,8 +72,7 @@ export function TenderExplorer() {
         </h2>
         <ResultsToolbar
           current="all"
-          page={!isLoading && processed ? processed.page : null}
-          onPageChange={goToPage}
+          pagination={!isLoading && processed ? pagination : null}
         />
 
         {isLoading ? (
@@ -100,11 +104,7 @@ export function TenderExplorer() {
               savedIds={savedIds}
               onToggleSaved={handleToggleSaved}
             />
-            <TenderPagination
-              page={processed.page.page}
-              totalPages={processed.page.totalPages}
-              onPageChange={goToPage}
-            />
+            <TenderPagination pagination={pagination} />
           </>
         ) : null}
       </section>

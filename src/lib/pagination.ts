@@ -1,7 +1,10 @@
 export const PAGE_SIZE = 10;
 
-export interface Page<T> {
+export interface Page<T> extends PageInfo {
   items: T[];
+}
+
+export interface PageInfo {
   /** The page actually shown, after clamping to the valid range. */
   page: number;
   pageSize: number;
@@ -12,28 +15,36 @@ export interface Page<T> {
   lastItem: number;
 }
 
+/** Pure paging maths: clamps the requested page and works out the item range. */
+export function getPageInfo(
+  totalItems: number,
+  requestedPage: number,
+  pageSize: number = PAGE_SIZE,
+): PageInfo {
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const requested = Number.isFinite(requestedPage) ? Math.floor(requestedPage) : 1;
+  const page = Math.min(Math.max(requested, 1), totalPages);
+  const start = (page - 1) * pageSize;
+  const count = Math.max(0, Math.min(pageSize, totalItems - start));
+
+  return {
+    page,
+    pageSize,
+    totalItems,
+    totalPages,
+    firstItem: count ? start + 1 : 0,
+    lastItem: count ? start + count : 0,
+  };
+}
+
 export function paginate<T>(
   items: readonly T[],
   requestedPage: number,
   pageSize: number = PAGE_SIZE,
 ): Page<T> {
-  const totalItems = items.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
-  const requested = Number.isFinite(requestedPage) ? Math.floor(requestedPage) : 1;
-  const page = Math.min(Math.max(requested, 1), totalPages);
-
-  const start = (page - 1) * pageSize;
-  const pageItems = items.slice(start, start + pageSize);
-
-  return {
-    items: pageItems,
-    page,
-    pageSize,
-    totalItems,
-    totalPages,
-    firstItem: pageItems.length ? start + 1 : 0,
-    lastItem: pageItems.length ? start + pageItems.length : 0,
-  };
+  const info = getPageInfo(items.length, requestedPage, pageSize);
+  const start = (info.page - 1) * pageSize;
+  return { ...info, items: items.slice(start, start + pageSize) };
 }
 
 export type PageWindowItem = number | "start-ellipsis" | "end-ellipsis";

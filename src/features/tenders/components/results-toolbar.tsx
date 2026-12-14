@@ -4,19 +4,18 @@ import Link from "next/link";
 import { useLocale } from "@/features/locale";
 import { useSavedCount } from "@/features/tenders/hooks/use-saved-count";
 import { useTendersQuery } from "@/features/tenders/hooks/use-tenders-query";
-import type { Page } from "@/features/tenders/utils/paginate";
+import type { Pagination } from "@/hooks/use-pagination";
 import { formatNumber } from "@/lib/format";
 import { TenderPagination } from "./tender-pagination";
 
 interface ResultsToolbarProps {
   current: "all" | "saved";
-  /** The visible page; null until data has loaded. */
-  page: Page<unknown> | null;
-  onPageChange: (page: number) => void;
+  /** Null until data has loaded. */
+  pagination: Pagination | null;
 }
 
 /** Tabs (All / Saved), the "showing x–y of z" line and the top pagination. */
-export function ResultsToolbar({ current, page, onPageChange }: ResultsToolbarProps) {
+export function ResultsToolbar({ current, pagination }: ResultsToolbarProps) {
   const { t, locale } = useLocale();
   const allCount = useTendersQuery().data?.length;
   const savedCount = useSavedCount();
@@ -46,20 +45,18 @@ export function ResultsToolbar({ current, page, onPageChange }: ResultsToolbarPr
       </nav>
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-        {page && page.totalItems > 0 ? (
+        {pagination && pagination.totalItems > 0 ? (
           <p aria-live="polite" className="text-sm tabular-nums text-muted">
             {t("results.summary", {
-              from: formatNumber(page.firstItem, locale),
-              to: formatNumber(page.lastItem, locale),
-              total: formatNumber(page.totalItems, locale),
+              from: formatNumber(pagination.firstItem, locale),
+              to: formatNumber(pagination.lastItem, locale),
+              total: formatNumber(pagination.totalItems, locale),
             })}
           </p>
         ) : null}
-        {page ? (
+        {pagination ? (
           <TenderPagination
-            page={page.page}
-            totalPages={page.totalPages}
-            onPageChange={onPageChange}
+            pagination={pagination}
             label={t("pagination.topLabel")}
           />
         ) : null}
