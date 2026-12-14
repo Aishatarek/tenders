@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ExplorerSkeleton } from "@/features/tenders/components/explorer-skeletons";
-import { TenderExplorer } from "@/features/tenders/components/tender-explorer";
+import { ExplorerSkeleton } from "@/features/tenders/views/explorer/explorer-skeletons";
+import { TenderExplorer } from "@/features/tenders/views/explorer/tender-explorer";
 import { TendersSeed } from "@/features/tenders/components/tenders-seed";
 import { getTenders } from "@/features/tenders/services/server";
 

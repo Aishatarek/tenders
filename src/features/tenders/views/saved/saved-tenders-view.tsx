@@ -13,12 +13,12 @@ import { useTenderQueryParams } from "@/features/tenders/hooks/use-tender-query-
 import { useTendersQuery } from "@/features/tenders/hooks/use-tenders-query";
 import { processTenders } from "@/features/tenders/utils/pipeline";
 import { DEFAULT_TENDER_QUERY } from "@/features/tenders/utils/query-params";
-import { TenderListSkeleton } from "./explorer-skeletons";
+import { TenderListSkeleton } from "@/features/tenders/components/tender-list-skeleton";
 import { SaveToast } from "@/features/saved-tenders";
-import { ResultsToolbar } from "./results-toolbar";
-import { TenderList } from "./tender-list";
-import { TenderPagination } from "./tender-pagination";
-import { TendersErrorState } from "./tenders-error-state";
+import { ResultsToolbar } from "@/features/tenders/components/results-toolbar";
+import { TenderList } from "@/features/tenders/components/tender-list";
+import { TenderPagination } from "@/features/tenders/components/tender-pagination";
+import { TendersErrorState } from "@/features/tenders/components/tenders-error-state";
 
 /** `/tenders/saved`: the saved subset of the same dataset, reusing the list, cards and pagination. */
 export function SavedTendersView() {

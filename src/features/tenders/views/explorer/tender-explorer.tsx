@@ -12,13 +12,14 @@ import { useTenderQueryParams } from "@/features/tenders/hooks/use-tender-query-
 import { useTendersQuery } from "@/features/tenders/hooks/use-tenders-query";
 import { processTenders } from "@/features/tenders/utils/pipeline";
 import { CategoryChart } from "./category-chart";
-import { ChartSkeleton, StatsSkeleton, TenderListSkeleton } from "./explorer-skeletons";
-import { ResultsToolbar } from "./results-toolbar";
+import { TenderListSkeleton } from "@/features/tenders/components/tender-list-skeleton";
+import { ChartSkeleton, StatsSkeleton } from "./explorer-skeletons";
+import { ResultsToolbar } from "@/features/tenders/components/results-toolbar";
 import { TenderFilters } from "./tender-filters";
-import { TenderList } from "./tender-list";
-import { TenderPagination } from "./tender-pagination";
+import { TenderList } from "@/features/tenders/components/tender-list";
+import { TenderPagination } from "@/features/tenders/components/tender-pagination";
 import { TenderStats } from "./tender-stats";
-import { TendersErrorState } from "./tenders-error-state";
+import { TendersErrorState } from "@/features/tenders/components/tenders-error-state";
 import { TendersHero } from "./tenders-hero";
 
 export function TenderExplorer() {

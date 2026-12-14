@@ -82,7 +82,9 @@ src/
     hooks.ts, store-provider.tsx     typed hooks, <Provider>
   features/                          every feature has the same layout:
     tenders/                         tender data + listing UI
-      components/                    explorer, saved view, filters, card, list, pagination, chart, skeletons
+      components/                    shared by both pages: card, details dialog, list, pagination, toolbar, status badge, error state, skeleton
+      views/explorer/                only the /tenders page: explorer, hero, search input, stats, chart, filters
+      views/saved/                   only the /tenders/saved page
       hooks/                         useTendersQuery, useTenderQueryParams, useSavedCount
       services/                      api.ts (RTK Query endpoints, injected into baseApi), server.ts (reads + validates the JSON for the API route)
       utils/                         query-params.ts (URL state), pipeline.ts (filter/sort/stats), paginate.ts

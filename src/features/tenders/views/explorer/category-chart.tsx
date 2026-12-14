@@ -4,7 +4,7 @@ import { Cell, Pie, PieChart } from "recharts";
 import { useLocale } from "@/features/locale";
 import type { CategoryCount } from "@/features/tenders/utils/pipeline";
 import { formatNumber, formatPercent } from "@/lib/format";
-import { CATEGORY_THEME } from "./category-theme";
+import { CATEGORY_THEME } from "@/features/tenders/components/category-theme";
 
 const SIZE = 176;
 

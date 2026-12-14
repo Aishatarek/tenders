@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ExplorerSkeleton } from "@/features/tenders/components/explorer-skeletons";
-import { SavedTendersView } from "@/features/tenders/components/saved-tenders-view";
+import { SavedViewSkeleton } from "@/features/tenders/views/saved/saved-view-skeleton";
+import { SavedTendersView } from "@/features/tenders/views/saved/saved-tenders-view";
 import { TendersSeed } from "@/features/tenders/components/tenders-seed";
 import { getTenders } from "@/features/tenders/services/server";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function SavedTendersPage({ searchParams }: PageProps<"/tenders/saved">) {
   return (
-    <Suspense fallback={<ExplorerSkeleton />}>
+    <Suspense fallback={<SavedViewSkeleton />}>
       <ServerRenderedSaved searchParams={searchParams} />
     </Suspense>
   );
