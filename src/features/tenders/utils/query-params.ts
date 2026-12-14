@@ -34,7 +34,7 @@ export const DEFAULT_TENDER_QUERY: TenderQuery = {
 /** The subset of `URLSearchParams` we read, so Next's read-only variant fits. */
 type ParamsReader = Pick<URLSearchParams, "get">;
 
-function parseOption<T extends string>(
+export function parseOption<T extends string>(
   options: readonly T[],
   value: string | null,
 ): T | null {
