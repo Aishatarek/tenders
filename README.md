@@ -6,7 +6,7 @@ All tender data is **fictional** (`data/tenders.json`, 50 records, used exactly 
 
 ## Features
 
-- **Tender listing** at `/tenders` (`/` redirects there) and a **saved tenders page** at `/tenders/saved` that reuses the same cards, list and pagination., 10 per page, with status badges, agency, region, deadline and estimated value.
+- **Tender listing** at `/tenders` (`/` redirects there via `next.config.ts`) and a **saved tenders page** at `/tenders/saved` that reuses the same cards, list and pagination., 10 per page, with status badges, agency, region, deadline and estimated value.
 - **Search** over tender titles in the *currently selected language*: case-insensitive, whitespace-tolerant, every term must match, and Arabic spelling variants/diacritics are unified (`انشاء` finds `إنشاء`).
 - **Filters** for category, status and region, freely combinable, plus a **saved-only** view.
 - **Sorting** by deadline, soonest or latest first.
