@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "title": "Tender Explorer",
+    "description": "Search, filter and track public tenders in one place."
+  },
+  "brand": {
+    "name": "Tender Explorer",
+    "tagline": "Public tenders, organised"
+  },
+  "header": {
+    "skipToContent": "Skip to main content",
+    "navigationLabel": "Main navigation",
+    "tenders": "Tenders"
+  },
+  "language": {
+    "label": "Language",
+    "ar": "العربية",
+    "en": "English",
+    "switchTo": "Switch language to {language}"
+  },
+  "page": {
+    "title": "Tender opportunities",
+    "subtitle": "Search, filter and shortlist public tenders across the Kingdom.",
+    "footerNote": "All tender data is fictional and provided for demonstration only."
+  },
+  "filters": {
+    "title": "Search and filters",
+    "search": {
+      "label": "Search tenders",
+      "placeholder": "Search by tender title",
+      "clear": "Clear search"
+    },
+    "category": { "label": "Category", "all": "All categories" },
+    "status": { "label": "Status", "all": "All statuses" },
+    "region": { "label": "Region", "all": "All regions" },
+    "sort": {
+      "label": "Sort by",
+      "deadline_asc": "Deadline: soonest first",
+      "deadline_desc": "Deadline: latest first"
+    },
+    "savedOnly": "Saved only ({count})",
+    "reset": "Reset filters"
+  },
+  "categories": {
+    "it": "Information technology",
+    "construction": "Construction",
+    "healthcare": "Healthcare",
+    "consulting": "Consulting",
+    "maintenance": "Maintenance",
+    "supplies": "Supplies"
+  },
+  "statuses": {
+    "open": "Open",
+    "closing_soon": "Closing soon",
+    "closed": "Closed",
+    "awarded": "Awarded"
+  },
+  "regions": {
+    "riyadh": "Riyadh",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "eastern": "Eastern Province",
+    "qassim": "Qassim",
+    "asir": "Asir"
+  },
+  "results": {
+    "heading": "Tenders",
+    "summary": "Showing {from}–{to} of {total}",
+    "listLabel": "Tender results"
+  },
+  "tender": {
+    "agency": "Agency",
+    "region": "Region",
+    "deadline": "Deadline",
+    "published": "Published",
+    "value": "Estimated value",
+    "save": "Save tender",
+    "unsave": "Remove from saved",
+    "saveShort": "Save",
+    "savedShort": "Saved",
+    "saveAria": "Save tender {id}",
+    "unsaveAria": "Remove tender {id} from saved",
+    "unknownValue": "Not available"
+  },
+  "toast": {
+    "saved": "Tender {id} saved",
+    "removed": "Tender {id} removed from saved",
+    "dismiss": "Dismiss"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "pageOf": "Page {page} of {total}"
+  },
+  "chart": {
+    "title": "Tenders by category",
+    "subtitle": "Based on all tenders matching your filters",
+    "tooltipCount": "Tenders",
+    "tooltipShare": "{share} of results",
+    "empty": "No data to chart for the current filters.",
+    "summary": "Chart: number of tenders per category, {total} in total."
+  },
+  "states": {
+    "loading": "Loading tenders…",
+    "empty": {
+      "title": "No tenders match your criteria",
+      "description": "Try a different search term, or remove some filters to see more results.",
+      "noSaved": "You have not saved any tenders yet. Use the bookmark on a tender to shortlist it.",
+      "reset": "Reset filters"
+    },
+    "error": {
+      "title": "We couldn't load the tenders",
+      "description": "Something went wrong while contacting the server. Check your connection and try again.",
+      "retry": "Retry",
+      "retrying": "Retrying…"
+    }
+  }
+}
