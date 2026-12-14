@@ -31,11 +31,11 @@ export function SaveToast({ toast, onDismiss }: SaveToastProps) {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
       {toast ? (
-        <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-lg bg-slate-900 py-2 ps-4 pe-2 text-sm text-white shadow-lg">
+        <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-sm bg-ink py-1 ps-4 pe-1 text-sm text-paper shadow-xl">
           {toast.saved ? (
-            <Bookmark aria-hidden="true" className="size-4 shrink-0 fill-current text-teal-300" />
+            <Bookmark aria-hidden="true" className="size-4 shrink-0 fill-current text-accent-soft" />
           ) : (
-            <BookmarkMinus aria-hidden="true" className="size-4 shrink-0 text-slate-300" />
+            <BookmarkMinus aria-hidden="true" className="size-4 shrink-0 text-rule" />
           )}
           <span className="min-w-0">
             {t(toast.saved ? "toast.saved" : "toast.removed", { id: toast.tenderId })}
@@ -44,7 +44,7 @@ export function SaveToast({ toast, onDismiss }: SaveToastProps) {
             type="button"
             onClick={onDismiss}
             aria-label={t("toast.dismiss")}
-            className="flex size-9 shrink-0 items-center justify-center rounded-md text-slate-300 hover:bg-white/10 hover:text-white"
+            className="flex size-11 shrink-0 items-center justify-center text-rule hover:text-paper"
           >
             <X aria-hidden="true" className="size-4" />
           </button>

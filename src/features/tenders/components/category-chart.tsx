@@ -1,6 +1,5 @@
 "use client";
 
-import { ChartColumn } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -22,9 +21,9 @@ interface ChartDatum {
   count: number;
 }
 
-const ROW_HEIGHT = 44;
-const BAR_COLOR = "var(--color-teal-600)";
-const LABEL_COLOR = "var(--color-slate-700)";
+const ROW_HEIGHT = 40;
+const BAR_COLOR = "var(--color-ink)";
+const LABEL_COLOR = "var(--color-ink)";
 
 interface CategoryTooltipProps extends Partial<TooltipContentProps> {
   total: number;
@@ -38,13 +37,13 @@ function CategoryTooltip({ active, payload, total }: CategoryTooltipProps) {
   return (
     <div
       dir={dir}
-      className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-lg"
+      className="rounded-sm border border-ink bg-paper px-3 py-2 text-sm shadow-xl"
     >
-      <p className="font-semibold text-slate-900">{datum.name}</p>
-      <p className="mt-0.5 text-slate-700">
+      <p className="font-display text-base font-semibold">{datum.name}</p>
+      <p className="mt-0.5">
         {t("chart.tooltipCount")}: <span className="font-semibold">{formatNumber(datum.count, locale)}</span>
       </p>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-muted">
         {t("chart.tooltipShare", { share: formatPercent(total ? datum.count / total : 0, locale) })}
       </p>
     </div>
@@ -64,24 +63,14 @@ export function CategoryChart({ counts }: { counts: readonly CategoryCount[] }) 
   const total = data.reduce((sum, datum) => sum + datum.count, 0);
 
   return (
-    <section
-      aria-labelledby="category-chart-heading"
-      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
-    >
-      <div className="flex items-start gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
-          <ChartColumn aria-hidden="true" className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <h2 id="category-chart-heading" className="text-base font-semibold text-slate-900">
-            {t("chart.title")}
-          </h2>
-          <p className="text-xs leading-5 text-slate-500">{t("chart.subtitle")}</p>
-        </div>
-      </div>
+    <section aria-labelledby="category-chart-heading" className="border-t-2 border-ink pt-4">
+      <h2 id="category-chart-heading" className="text-xl font-semibold leading-snug">
+        {t("chart.title")}
+      </h2>
+      <p className="mt-1 text-xs leading-5 text-muted">{t("chart.subtitle")}</p>
 
       {total === 0 ? (
-        <p className="mt-4 rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
+        <p className="mt-4 border-t border-rule py-6 text-sm text-muted">
           {t("chart.empty")}
         </p>
       ) : (
@@ -120,13 +109,13 @@ export function CategoryChart({ counts }: { counts: readonly CategoryCount[] }) 
                   tick={{ fontSize: 12, fill: LABEL_COLOR }}
                 />
                 <Tooltip
-                  cursor={{ fill: "var(--color-slate-100)" }}
+                  cursor={{ fill: "var(--color-paper-deep)" }}
                   content={(props) => <CategoryTooltip {...props} total={total} />}
                 />
                 <Bar
                   dataKey="count"
                   fill={BAR_COLOR}
-                  radius={isRtl ? [4, 0, 0, 4] : [0, 4, 4, 0]}
+                  barSize={9}
                   isAnimationActive={false}
                 >
                   <LabelList

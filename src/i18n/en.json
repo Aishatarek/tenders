@@ -80,6 +80,7 @@
   },
   "tender": {
     "agency": "Agency",
+    "status": "Status",
     "region": "Region",
     "deadline": "Deadline",
     "published": "Published",

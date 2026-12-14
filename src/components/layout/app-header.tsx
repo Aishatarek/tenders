@@ -1,15 +1,11 @@
 "use client";
 
-import { Landmark } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/features/locale";
-import { formatNumber } from "@/lib/format";
 import { useSavedCount } from "@/features/tenders/hooks/use-saved-count";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
-
-const NAV_LINK =
-  "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors";
+import { formatNumber } from "@/lib/format";
+import { LanguageSwitcher } from "./language-switcher";
 
 export function AppHeader() {
   const { t, locale } = useLocale();
@@ -18,29 +14,26 @@ export function AppHeader() {
   const onSavedPage = pathname.startsWith("/tenders/saved");
 
   const linkClass = (active: boolean) =>
-    `${NAV_LINK} ${active ? "bg-teal-50 text-teal-800" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`;
+    `inline-flex min-h-11 items-center gap-1.5 border-b-2 px-0.5 text-sm font-semibold transition-colors ${
+      active
+        ? "border-accent text-ink"
+        : "border-transparent text-muted hover:text-ink"
+    }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-2 sm:px-6 lg:px-8">
-        <Link href="/tenders" className="flex min-h-12 min-w-0 items-center gap-3 rounded-lg">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
-            <Landmark aria-hidden="true" className="size-5" />
+    <header className="bg-paper">
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-8 gap-y-0 px-4 sm:px-6 lg:px-8">
+        <Link href="/tenders" className="flex min-h-14 flex-col justify-center py-1.5">
+          <span className="font-display text-xl font-bold leading-none tracking-tight">
+            {t("brand.name")}
           </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate text-base font-bold text-slate-900">
-              {t("brand.name")}
-            </span>
-            <span className="hidden truncate text-xs text-slate-500 md:block">
-              {t("brand.tagline")}
-            </span>
-          </span>
+          <span className="mt-1 hidden text-xs text-muted md:block">{t("brand.tagline")}</span>
         </Link>
 
         {/* Own row on phones (order-last), inline from `sm` up. */}
         <nav
           aria-label={t("header.navigationLabel")}
-          className="order-last -mx-1 flex w-full items-center gap-1 overflow-x-auto pb-1 sm:order-none sm:mx-0 sm:w-auto sm:pb-0"
+          className="order-last flex w-full items-center gap-6 sm:order-none sm:w-auto"
         >
           <Link
             href="/tenders"
@@ -56,9 +49,7 @@ export function AppHeader() {
           >
             {t("header.saved")}
             {savedCount > 0 ? (
-              <span className="min-w-5 rounded-full bg-teal-700 px-1.5 text-center text-xs font-semibold leading-5 tabular-nums text-white">
-                {formatNumber(savedCount, locale)}
-              </span>
+              <span className="tabular-nums text-accent">({formatNumber(savedCount, locale)})</span>
             ) : null}
           </Link>
         </nav>

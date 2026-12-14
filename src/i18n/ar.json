@@ -80,6 +80,7 @@
   },
   "tender": {
     "agency": "الجهة",
+    "status": "الحالة",
     "region": "المنطقة",
     "deadline": "الموعد النهائي",
     "published": "تاريخ النشر",

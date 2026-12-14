@@ -59,13 +59,14 @@ export function TenderSearchInput({ value, onCommit }: TenderSearchInputProps) {
 
   return (
     <form role="search" onSubmit={handleSubmit}>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-muted">
         {t("filters.search.label")}
       </label>
       <div className="relative">
         <Search
           aria-hidden="true"
-          className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-slate-400"
+          strokeWidth={1.75}
+          className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted"
         />
         <input
           id={id}
@@ -76,16 +77,16 @@ export function TenderSearchInput({ value, onCommit }: TenderSearchInputProps) {
           value={draft}
           onChange={handleChange}
           placeholder={t("filters.search.placeholder")}
-          className="block min-h-12 w-full rounded-lg border border-slate-300 bg-white ps-10 pe-12 text-base text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 hover:border-slate-400"
+          className="block min-h-12 w-full rounded-sm border border-rule bg-field ps-10 pe-12 text-base text-ink transition-colors placeholder:text-muted/70 hover:border-ink"
         />
         {draft ? (
           <button
             type="button"
             onClick={handleClear}
             aria-label={t("filters.search.clear")}
-            className="absolute end-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            className="absolute end-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-muted hover:text-accent"
           >
-            <X aria-hidden="true" className="size-4" />
+            <X aria-hidden="true" className="size-4" strokeWidth={1.75} />
           </button>
         ) : null}
       </div>

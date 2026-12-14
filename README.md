@@ -32,6 +32,15 @@ npm run typecheck
 npm test             # Vitest unit tests
 ```
 
+## Design
+
+The interface is set like a printed tender register rather than a dashboard:
+
+- **Paper and ink.** Warm off-white background, near-black text, hairline rules instead of boxed cards and shadows, 2px corners.
+- **One accent.** A single vermilion is used only where attention matters: the current page, saved tenders, closing-soon deadlines, and focus rings. Statuses are coloured text (the word always carries the meaning).
+- **Serif headings, sans body.** Source Serif 4 for Latin and Noto Naskh Arabic for Arabic headings, IBM Plex Sans Arabic for everything else. All tokens live in `src/app/globals.css`.
+- **A register, not a card grid.** Each tender is a row: reference line, title, agency and summary on one side; status, deadline and value in a ruled column on the other. On phones the facts sit under the title. The chart is a plain ruled sidebar (below the list on phones).
+
 ## Technology choices
 
 | Choice | Why |

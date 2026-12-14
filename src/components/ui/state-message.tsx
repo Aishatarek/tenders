@@ -11,6 +11,7 @@ interface StateMessageProps {
   children?: ReactNode;
 }
 
+/** An empty/error notice set like a printed note: a rule, a heading, a sentence. */
 export function StateMessage({
   icon: Icon,
   title,
@@ -19,20 +20,19 @@ export function StateMessage({
   tone = "neutral",
   children,
 }: StateMessageProps) {
-  const iconTone =
-    tone === "danger" ? "bg-red-50 text-red-700" : "bg-slate-100 text-slate-600";
-
   return (
     <div
       role={role}
-      className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center"
+      className={`border-t-2 py-10 ${tone === "danger" ? "border-accent" : "border-ink"}`}
     >
-      <span className={`mb-4 flex size-12 items-center justify-center rounded-full ${iconTone}`}>
-        <Icon aria-hidden="true" className="size-6" />
-      </span>
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm leading-6 text-slate-600">{description}</p>
-      {children ? <div className="mt-5">{children}</div> : null}
+      <Icon
+        aria-hidden="true"
+        className={`size-6 ${tone === "danger" ? "text-accent" : "text-muted"}`}
+        strokeWidth={1.5}
+      />
+      <h3 className="mt-3 font-display text-2xl font-semibold leading-snug">{title}</h3>
+      <p className="mt-2 max-w-xl text-base leading-7 text-muted">{description}</p>
+      {children ? <div className="mt-6">{children}</div> : null}
     </div>
   );
 }

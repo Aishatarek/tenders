@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, RotateCcw } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { useLocale } from "@/features/locale";
@@ -28,16 +28,36 @@ export function TenderFilters({ query, savedCount, onChange, onReset }: TenderFi
   const { t } = useLocale();
 
   return (
-    <section
-      aria-label={t("filters.title")}
-      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
-    >
-      <TenderSearchInput
-        value={query.search}
-        onCommit={(search) => onChange({ search }, "replace")}
-      />
+    <section aria-label={t("filters.title")} className="mt-6 border-y border-rule py-4">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
+        <div className="min-w-0 flex-1 basis-72">
+          <TenderSearchInput
+            value={query.search}
+            onCommit={(search) => onChange({ search }, "replace")}
+          />
+        </div>
+        <div className="flex items-center gap-x-3">
+          <Button
+            aria-pressed={query.savedOnly}
+            onClick={() => onChange({ savedOnly: !query.savedOnly })}
+            className={`min-h-12 ${query.savedOnly ? "bg-ink !text-paper" : ""}`}
+          >
+            <Bookmark
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className={`size-4 ${query.savedOnly ? "fill-current" : ""}`}
+            />
+            {t("filters.savedOnly", { count: savedCount })}
+          </Button>
+          {hasActiveFilters(query) ? (
+            <Button variant="link" onClick={onReset}>
+              {t("filters.reset")}
+            </Button>
+          ) : null}
+        </div>
+      </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
           label={t("filters.category.label")}
           value={query.category ?? ""}
@@ -91,31 +111,6 @@ export function TenderFilters({ query, savedCount, onChange, onReset }: TenderFi
             </option>
           ))}
         </SelectField>
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <Button
-          aria-pressed={query.savedOnly}
-          onClick={() => onChange({ savedOnly: !query.savedOnly })}
-          className={
-            query.savedOnly
-              ? "border-teal-700 bg-teal-50 text-teal-900 hover:bg-teal-100"
-              : ""
-          }
-        >
-          <Bookmark
-            aria-hidden="true"
-            className={`size-4 ${query.savedOnly ? "fill-current" : ""}`}
-          />
-          {t("filters.savedOnly", { count: savedCount })}
-        </Button>
-
-        {hasActiveFilters(query) ? (
-          <Button variant="ghost" onClick={onReset}>
-            <RotateCcw aria-hidden="true" className="size-4" />
-            {t("filters.reset")}
-          </Button>
-        ) : null}
       </div>
     </section>
   );
