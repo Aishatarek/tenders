@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useLocale } from "@/features/locale";
 
 interface SaveTenderButtonProps {
@@ -18,18 +18,15 @@ export function SaveTenderButton({ tenderId, saved, onToggle }: SaveTenderButton
       aria-pressed={saved}
       aria-label={t(saved ? "tender.unsaveAria" : "tender.saveAria", { id: tenderId })}
       onClick={() => onToggle(tenderId)}
-      className={`-my-2 -me-2 inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-sm px-2 text-sm font-semibold transition-colors hover:bg-paper-deep ${
-        saved ? "text-accent" : "text-muted hover:text-ink"
+      className={`-m-1.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-brand-soft ${
+        saved ? "text-brand" : "text-muted hover:text-brand"
       }`}
     >
-      <Bookmark
+      <Heart
         aria-hidden="true"
         strokeWidth={1.75}
-        className={`size-5 ${saved ? "fill-current" : ""}`}
+        className={`size-6 ${saved ? "fill-current" : ""}`}
       />
-      <span className="sr-only sm:not-sr-only">
-        {t(saved ? "tender.savedShort" : "tender.saveShort")}
-      </span>
     </button>
   );
 }

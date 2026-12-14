@@ -5,20 +5,20 @@ import { useLocale } from "@/features/locale";
 
 export function TenderCardSkeleton() {
   return (
-    <div className="py-7">
-      <Skeleton className="h-3 w-40" />
-      <Skeleton className="mt-3 h-7 w-3/4" />
-      <Skeleton className="mt-2 h-4 w-1/3" />
-      <Skeleton className="mt-4 h-4 w-full" />
-      <Skeleton className="mt-2 h-4 w-5/6" />
+    <div className="rounded-2xl bg-white p-4 shadow-card">
+      <Skeleton className="h-6 w-20 rounded-full" />
+      <Skeleton className="mt-3 h-24" />
+      <Skeleton className="mt-4 h-5 w-5/6" />
+      <Skeleton className="mt-2 h-4 w-2/3" />
+      <Skeleton className="mt-6 h-11 rounded-full" />
     </div>
   );
 }
 
-export function TenderListSkeleton({ count = 4 }: { count?: number }) {
+export function TenderListSkeleton({ count = 6 }: { count?: number }) {
   const { t } = useLocale();
   return (
-    <div role="status" aria-live="polite" className="divide-y divide-rule">
+    <div role="status" aria-live="polite" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
       <span className="sr-only">{t("states.loading")}</span>
       {Array.from({ length: count }, (_, index) => (
         <TenderCardSkeleton key={index} />
@@ -27,32 +27,31 @@ export function TenderListSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
-export function ChartSkeleton() {
+export function StatsSkeleton() {
   return (
-    <div aria-hidden="true" className="border-t-2 border-ink pt-4">
-      <Skeleton className="h-6 w-2/3" />
-      <div className="mt-6 space-y-3">
-        {Array.from({ length: 6 }, (_, index) => (
-          <Skeleton key={index} className="h-4" />
-        ))}
-      </div>
+    <div aria-hidden="true" className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {Array.from({ length: 4 }, (_, index) => (
+        <Skeleton key={index} className="h-20 rounded-2xl" />
+      ))}
     </div>
   );
+}
+
+export function ChartSkeleton() {
+  return <Skeleton aria-hidden="true" className="h-64 rounded-2xl" />;
 }
 
 /** Suspense fallback for the whole explorer (shown while URL params resolve). */
 export function ExplorerSkeleton() {
   return (
-    <div>
-      <div className="border-t-2 border-ink pt-5">
-        <Skeleton className="h-12 w-96 max-w-full" />
-        <Skeleton className="mt-4 h-4 w-80 max-w-full" />
-      </div>
-      <Skeleton className="mt-8 h-44 w-full" />
-      <div className="mt-10 grid items-start gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <TenderListSkeleton />
+    <div className="space-y-6">
+      <Skeleton className="h-56 rounded-3xl" />
+      <StatsSkeleton />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ChartSkeleton />
         <ChartSkeleton />
       </div>
+      <TenderListSkeleton />
     </div>
   );
 }

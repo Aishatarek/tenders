@@ -1,49 +1,38 @@
 @import "tailwindcss";
 
 /*
- * Design tokens. The look is a printed gazette / ledger: warm paper, ink,
- * hairline rules instead of boxes, serif headings, and a single vermilion
- * accent kept for things that need attention (deadlines, saved, focus).
+ * Design tokens: a soft lavender canvas, white rounded cards with gentle
+ * shadows, and one violet brand colour. Status and category colours are
+ * defined next to the components that use them.
  */
 @theme inline {
   --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  /* Latin serif first, Arabic Naskh second: the browser picks per glyph. */
-  --font-display: var(--font-serif), var(--font-naskh), Georgia, serif;
 
-  --color-paper: #f6f2e9;
-  --color-paper-deep: #ebe5d6;
-  --color-field: #fbf9f3;
-  --color-ink: #1d1b17;
-  --color-muted: #5d584b;
-  --color-rule: #d6cfbd;
-  --color-accent: #b0351a;
-  --color-accent-soft: #f2dfd8;
+  --color-canvas: #f3f1fe;
+  --color-brand: #4a2fbd;
+  --color-brand-dark: #35208f;
+  --color-brand-soft: #ebe7ff;
+  --color-ink: #1a1740;
+  --color-muted: #5d5a7e;
+  --color-line: #e2def6;
 
-  --color-status-open: #1d6a44;
-  --color-status-soon: #b0351a;
-  --color-status-closed: #6a6558;
-  --color-status-awarded: #2c4a8d;
+  --shadow-card: 0 2px 14px rgb(74 47 189 / 0.07);
+  --shadow-lift: 0 8px 28px rgb(74 47 189 / 0.14);
 }
 
 @layer base {
   body {
-    background-color: var(--color-paper);
+    background: linear-gradient(180deg, #efecfd 0%, #f7f6ff 45%, #f3f1fe 100%) fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
 
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-  }
-
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-brand);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: var(--color-accent-soft);
+    background: var(--color-brand-soft);
   }
 }

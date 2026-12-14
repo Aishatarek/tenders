@@ -1,35 +1,40 @@
 "use client";
 
+import { ChevronDown, Globe } from "lucide-react";
+import { useId } from "react";
 import { useLocale } from "@/features/locale";
-import { LOCALES } from "@/i18n/config";
+import { LOCALES, type Locale } from "@/i18n/config";
 
 export function LanguageSwitcher() {
   const { locale, setLocale, t } = useLocale();
+  const id = useId();
 
   return (
-    <div role="group" aria-label={t("language.label")} className="flex items-center">
-      {LOCALES.map((code, index) => {
-        const active = code === locale;
-        return (
-          <span key={code} className="flex items-center">
-            {index > 0 ? <span aria-hidden="true" className="h-4 w-px bg-rule" /> : null}
-            <button
-              type="button"
-              lang={code}
-              aria-pressed={active}
-              aria-label={t("language.switchTo", { language: t(`language.${code}`) })}
-              onClick={() => setLocale(code)}
-              className={`min-h-11 px-3 text-sm transition-colors ${
-                active
-                  ? "font-bold text-ink underline decoration-2 underline-offset-8"
-                  : "text-muted hover:text-ink"
-              }`}
-            >
-              {t(`language.${code}`)}
-            </button>
-          </span>
-        );
-      })}
+    <div className="relative">
+      <label htmlFor={id} className="sr-only">
+        {t("language.label")}
+      </label>
+      <Globe
+        aria-hidden="true"
+        strokeWidth={1.75}
+        className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-brand"
+      />
+      <select
+        id={id}
+        value={locale}
+        onChange={(event) => setLocale(event.target.value as Locale)}
+        className="min-h-11 min-w-36 appearance-none rounded-xl border border-line bg-white ps-10 pe-9 text-sm font-semibold text-ink hover:border-brand/50"
+      >
+        {LOCALES.map((code) => (
+          <option key={code} value={code} lang={code}>
+            {t(`language.${code}`)}
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        aria-hidden="true"
+        className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+      />
     </div>
   );
 }

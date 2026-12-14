@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
+import { ArrowUpDown, CircleCheck, LayoutGrid, MapPin, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { useLocale } from "@/features/locale";
@@ -15,50 +15,25 @@ import {
   parseOption,
   type TenderQuery,
 } from "@/features/tenders/utils/query-params";
-import { TenderSearchInput } from "./tender-search-input";
 
 interface TenderFiltersProps {
   query: TenderQuery;
-  savedCount: number;
   onChange: (patch: Partial<TenderQuery>, mode?: "push" | "replace") => void;
   onReset: () => void;
 }
 
-export function TenderFilters({ query, savedCount, onChange, onReset }: TenderFiltersProps) {
+export function TenderFilters({ query, onChange, onReset }: TenderFiltersProps) {
   const { t } = useLocale();
 
   return (
-    <section aria-label={t("filters.title")} className="mt-6 border-y border-rule py-4">
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
-        <div className="min-w-0 flex-1 basis-72">
-          <TenderSearchInput
-            value={query.search}
-            onCommit={(search) => onChange({ search }, "replace")}
-          />
-        </div>
-        <div className="flex items-center gap-x-3">
-          <Button
-            aria-pressed={query.savedOnly}
-            onClick={() => onChange({ savedOnly: !query.savedOnly })}
-            className={`min-h-12 ${query.savedOnly ? "bg-ink !text-paper" : ""}`}
-          >
-            <Bookmark
-              aria-hidden="true"
-              strokeWidth={1.75}
-              className={`size-4 ${query.savedOnly ? "fill-current" : ""}`}
-            />
-            {t("filters.savedOnly", { count: savedCount })}
-          </Button>
-          {hasActiveFilters(query) ? (
-            <Button variant="link" onClick={onReset}>
-              {t("filters.reset")}
-            </Button>
-          ) : null}
-        </div>
-      </div>
+    <section aria-labelledby="filters-title" className="h-full rounded-2xl bg-white p-5 shadow-card">
+      <h2 id="filters-title" className="text-lg font-bold">
+        {t("filters.title")}
+      </h2>
 
-      <div className="mt-4 grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-2">
         <SelectField
+          icon={LayoutGrid}
           label={t("filters.category.label")}
           value={query.category ?? ""}
           onChange={(e) => onChange({ category: parseOption(TENDER_CATEGORIES, e.target.value) })}
@@ -72,6 +47,7 @@ export function TenderFilters({ query, savedCount, onChange, onReset }: TenderFi
         </SelectField>
 
         <SelectField
+          icon={CircleCheck}
           label={t("filters.status.label")}
           value={query.status ?? ""}
           onChange={(e) => onChange({ status: parseOption(TENDER_STATUSES, e.target.value) })}
@@ -85,6 +61,7 @@ export function TenderFilters({ query, savedCount, onChange, onReset }: TenderFi
         </SelectField>
 
         <SelectField
+          icon={MapPin}
           label={t("filters.region.label")}
           value={query.region ?? ""}
           onChange={(e) => onChange({ region: parseOption(TENDER_REGIONS, e.target.value) })}
@@ -98,6 +75,7 @@ export function TenderFilters({ query, savedCount, onChange, onReset }: TenderFi
         </SelectField>
 
         <SelectField
+          icon={ArrowUpDown}
           label={t("filters.sort.label")}
           value={query.sort}
           onChange={(e) => {
@@ -112,6 +90,11 @@ export function TenderFilters({ query, savedCount, onChange, onReset }: TenderFi
           ))}
         </SelectField>
       </div>
+
+      <Button className="mt-5 w-full sm:w-auto" onClick={onReset} disabled={!hasActiveFilters(query)}>
+        <RotateCcw aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        {t("filters.reset")}
+      </Button>
     </section>
   );
 }

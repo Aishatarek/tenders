@@ -2,6 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
 import { useLocale } from "@/features/locale";
 
 const DEBOUNCE_MS = 300;
@@ -58,15 +59,15 @@ export function TenderSearchInput({ value, onCommit }: TenderSearchInputProps) {
   }
 
   return (
-    <form role="search" onSubmit={handleSubmit}>
-      <label htmlFor={id} className="mb-1 block text-xs font-semibold text-muted">
+    <form role="search" onSubmit={handleSubmit} className="flex gap-2">
+      <label htmlFor={id} className="sr-only">
         {t("filters.search.label")}
       </label>
-      <div className="relative">
+      <div className="relative min-w-0 flex-1">
         <Search
           aria-hidden="true"
           strokeWidth={1.75}
-          className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute start-3.5 top-1/2 size-5 -translate-y-1/2 text-muted"
         />
         <input
           id={id}
@@ -77,19 +78,22 @@ export function TenderSearchInput({ value, onCommit }: TenderSearchInputProps) {
           value={draft}
           onChange={handleChange}
           placeholder={t("filters.search.placeholder")}
-          className="block min-h-12 w-full rounded-sm border border-rule bg-field ps-10 pe-12 text-base text-ink transition-colors placeholder:text-muted/70 hover:border-ink"
+          className="block min-h-12 w-full rounded-xl border border-line bg-white ps-11 pe-11 text-base text-ink shadow-sm transition-colors placeholder:text-muted/70 hover:border-brand/50"
         />
         {draft ? (
           <button
             type="button"
             onClick={handleClear}
             aria-label={t("filters.search.clear")}
-            className="absolute end-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-muted hover:text-accent"
+            className="absolute end-0.5 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-muted hover:text-brand"
           >
             <X aria-hidden="true" className="size-4" strokeWidth={1.75} />
           </button>
         ) : null}
       </div>
+      <Button type="submit" variant="primary" className="min-h-12 shrink-0 px-6">
+        {t("filters.search.submit")}
+      </Button>
     </form>
   );
 }

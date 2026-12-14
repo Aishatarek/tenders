@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
+import { Heart } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 import { StateMessage } from "@/components/ui/state-message";
@@ -14,6 +14,7 @@ import { processTenders } from "@/features/tenders/utils/pipeline";
 import { DEFAULT_TENDER_QUERY } from "@/features/tenders/utils/query-params";
 import { TenderListSkeleton } from "./explorer-skeletons";
 import { SaveToast } from "@/features/saved-tenders";
+import { ResultsToolbar } from "./results-toolbar";
 import { TenderList } from "./tender-list";
 import { TenderPagination } from "./tender-pagination";
 import { TendersErrorState } from "./tenders-error-state";
@@ -42,29 +43,23 @@ export function SavedTendersView() {
   const isLoading = tendersQuery.isPending || !hydrated;
 
   return (
-    <div>
-      <div className="border-t-2 border-ink pt-5">
-        <h1 className="max-w-3xl text-3xl font-bold leading-[1.25] tracking-tight sm:text-4xl sm:leading-[1.2]">
+    <div className="space-y-6">
+      <header className="rounded-3xl bg-gradient-to-br from-brand-soft via-white to-brand-soft px-5 py-7 shadow-card sm:px-8">
+        <h1 className="text-3xl font-bold leading-snug tracking-tight text-brand-dark">
           {t("savedPage.title")}
         </h1>
         <p className="mt-2 max-w-2xl text-base leading-7 text-muted">{t("savedPage.subtitle")}</p>
-      </div>
+      </header>
 
-      <section aria-labelledby="saved-results-heading" className="mt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink pb-2">
-          <h2 id="saved-results-heading" className="text-2xl font-semibold">
-            {t("results.heading")}
-          </h2>
-          {processed && hydrated && processed.page.totalItems > 0 ? (
-            <p aria-live="polite" className="text-sm tabular-nums text-muted">
-              {t("results.summary", {
-                from: processed.page.firstItem,
-                to: processed.page.lastItem,
-                total: processed.page.totalItems,
-              })}
-            </p>
-          ) : null}
-        </div>
+      <section aria-labelledby="saved-results-heading" className="space-y-5">
+        <h2 id="saved-results-heading" className="sr-only">
+          {t("results.heading")}
+        </h2>
+        <ResultsToolbar
+          current="saved"
+          page={!isLoading && processed ? processed.page : null}
+          onPageChange={(page) => update({ page })}
+        />
 
         {isLoading && !tendersQuery.isError ? (
           <TenderListSkeleton />
@@ -75,11 +70,11 @@ export function SavedTendersView() {
           />
         ) : processed && processed.page.totalItems === 0 ? (
           <StateMessage
-            icon={Bookmark}
+            icon={Heart}
             title={t("savedPage.emptyTitle")}
             description={t("savedPage.emptyDescription")}
           >
-            <Link href="/tenders" className={buttonClasses("primary")}>
+            <Link href="/tenders" className={buttonClasses("primary", "px-6")}>
               {t("savedPage.browse")}
             </Link>
           </StateMessage>

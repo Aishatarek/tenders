@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Arabic, Noto_Naskh_Arabic, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { DEFAULT_LOCALE, LOCALE_DIRECTION } from "@/i18n/config";
 import { AppShell } from "@/components/layout/app-shell";
 import { StoreProvider } from "@/store/store-provider";
@@ -11,20 +11,6 @@ const plexSansArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-plex",
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-// Serif display faces for headings: Source Serif for Latin, Noto Naskh for Arabic.
-const sourceSerif = Source_Serif_4({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const notoNaskh = Noto_Naskh_Arabic({
-  variable: "--font-naskh",
-  subsets: ["arabic"],
-  weight: ["500", "600", "700"],
   display: "swap",
 });
 
@@ -45,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={DEFAULT_LOCALE}
       dir={LOCALE_DIRECTION[DEFAULT_LOCALE]}
-      className={`${plexSansArabic.variable} ${sourceSerif.variable} ${notoNaskh.variable} h-full antialiased`}
+      className={`${plexSansArabic.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <StoreProvider>

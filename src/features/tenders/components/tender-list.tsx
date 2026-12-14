@@ -14,7 +14,10 @@ export function TenderList({ tenders, savedIds, onToggleSaved }: TenderListProps
   const { t } = useLocale();
 
   return (
-    <ul aria-label={t("results.listLabel")} className="divide-y divide-rule">
+    <ul
+      aria-label={t("results.listLabel")}
+      className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3"
+    >
       {tenders.map((tender) => (
         <li key={tender.id}>
           <TenderCard

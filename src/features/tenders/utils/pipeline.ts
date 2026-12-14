@@ -121,6 +121,25 @@ export function countByCategory(tenders: readonly Tender[]): CategoryCount[] {
   }));
 }
 
+// ------------------------------------------------------------------- summary
+
+export interface TenderSummary {
+  total: number;
+  open: number;
+  closingSoon: number;
+  /** Distinct regions among the tenders. */
+  regions: number;
+}
+
+export function summarizeTenders(tenders: readonly Tender[]): TenderSummary {
+  return {
+    total: tenders.length,
+    open: tenders.filter((tender) => tender.status === "open").length,
+    closingSoon: tenders.filter((tender) => tender.status === "closing_soon").length,
+    regions: new Set(tenders.map((tender) => tender.region)).size,
+  };
+}
+
 // ------------------------------------------------------------------ pipeline
 
 export interface ProcessedTenders {
@@ -130,6 +149,8 @@ export interface ProcessedTenders {
   page: Page<Tender>;
   /** Category counts over `filtered` (not just the visible page). */
   categoryCounts: CategoryCount[];
+  /** Headline numbers over `filtered`. */
+  summary: TenderSummary;
 }
 
 export function processTenders(
@@ -145,5 +166,6 @@ export function processTenders(
     filtered,
     page: paginate(filtered, query.page),
     categoryCounts: countByCategory(filtered),
+    summary: summarizeTenders(filtered),
   };
 }

@@ -1,134 +1,80 @@
 "use client";
 
-import {
-  Bar,
-  BarChart,
-  LabelList,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-  type TooltipContentProps,
-} from "recharts";
+import { Cell, Pie, PieChart } from "recharts";
 import { useLocale } from "@/features/locale";
-import { formatNumber, formatPercent } from "@/lib/format";
-import type { TenderCategory } from "@/features/tenders/types";
 import type { CategoryCount } from "@/features/tenders/utils/pipeline";
+import { formatNumber, formatPercent } from "@/lib/format";
+import { CATEGORY_THEME } from "./category-theme";
 
-interface ChartDatum {
-  category: TenderCategory;
-  name: string;
-  count: number;
-}
+const SIZE = 176;
 
-const ROW_HEIGHT = 40;
-const BAR_COLOR = "var(--color-ink)";
-const LABEL_COLOR = "var(--color-ink)";
-
-interface CategoryTooltipProps extends Partial<TooltipContentProps> {
-  total: number;
-}
-
-function CategoryTooltip({ active, payload, total }: CategoryTooltipProps) {
-  const { t, locale, dir } = useLocale();
-  const datum = payload?.[0]?.payload as ChartDatum | undefined;
-  if (!active || !datum) return null;
-
-  return (
-    <div
-      dir={dir}
-      className="rounded-sm border border-ink bg-paper px-3 py-2 text-sm shadow-xl"
-    >
-      <p className="font-display text-base font-semibold">{datum.name}</p>
-      <p className="mt-0.5">
-        {t("chart.tooltipCount")}: <span className="font-semibold">{formatNumber(datum.count, locale)}</span>
-      </p>
-      <p className="text-xs text-muted">
-        {t("chart.tooltipShare", { share: formatPercent(total ? datum.count / total : 0, locale) })}
-      </p>
-    </div>
-  );
-}
-
-/** Per-category tender counts for the *filtered* dataset (all pages). */
+/**
+ * Donut of tenders per category, over everything matching the filters. The
+ * legend carries every number, so the (decorative) svg is hidden from
+ * assistive tech.
+ */
 export function CategoryChart({ counts }: { counts: readonly CategoryCount[] }) {
-  const { t, locale, dir } = useLocale();
-  const isRtl = dir === "rtl";
-
-  const data: ChartDatum[] = counts.map(({ category, count }) => ({
-    category,
-    count,
-    name: t(`categories.${category}`),
-  }));
-  const total = data.reduce((sum, datum) => sum + datum.count, 0);
+  const { t, locale } = useLocale();
+  const total = counts.reduce((sum, item) => sum + item.count, 0);
 
   return (
-    <section aria-labelledby="category-chart-heading" className="border-t-2 border-ink pt-4">
-      <h2 id="category-chart-heading" className="text-xl font-semibold leading-snug">
+    <section aria-labelledby="chart-title" className="h-full rounded-2xl bg-white p-5 shadow-card">
+      <h2 id="chart-title" className="text-lg font-bold">
         {t("chart.title")}
       </h2>
-      <p className="mt-1 text-xs leading-5 text-muted">{t("chart.subtitle")}</p>
+      <p className="mt-0.5 text-sm text-muted">{t("chart.subtitle")}</p>
 
       {total === 0 ? (
-        <p className="mt-4 border-t border-rule py-6 text-sm text-muted">
-          {t("chart.empty")}
-        </p>
+        <p className="mt-8 text-center text-sm text-muted">{t("chart.empty")}</p>
       ) : (
-        <>
-          {/* The SVG is not readable by assistive tech; this list is. */}
-          <p className="sr-only">{t("chart.summary", { total })}</p>
-          <ul className="sr-only">
-            {data.map((datum) => (
-              <li key={datum.category}>
-                {datum.name}: {formatNumber(datum.count, locale)}
+        <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:justify-center">
+          {/* The recharts svg is laid out left-to-right in both languages. */}
+          <div dir="ltr" aria-hidden="true" className="relative shrink-0" style={{ width: SIZE, height: SIZE }}>
+            <PieChart width={SIZE} height={SIZE}>
+              <Pie
+                data={counts.map((item) => ({ ...item }))}
+                dataKey="count"
+                nameKey="category"
+                innerRadius={54}
+                outerRadius={82}
+                paddingAngle={2}
+                stroke="none"
+                isAnimationActive={false}
+              >
+                {counts.map((item) => (
+                  <Cell key={item.category} fill={CATEGORY_THEME[item.category].color} />
+                ))}
+              </Pie>
+            </PieChart>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-2xl font-bold tabular-nums">{formatNumber(total, locale)}</span>
+              <span className="text-xs text-muted">{t("chart.total")}</span>
+            </div>
+          </div>
+
+          <ul className="w-full min-w-0 space-y-2 text-sm">
+            {counts.map((item) => (
+              <li
+                key={item.category}
+                className={`flex items-center gap-2 ${item.count === 0 ? "text-muted" : ""}`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-3 shrink-0 rounded-full"
+                  style={{
+                    backgroundColor: CATEGORY_THEME[item.category].color,
+                    opacity: item.count === 0 ? 0.35 : 1,
+                  }}
+                />
+                <span className="min-w-0 flex-1 truncate">{t(`categories.${item.category}`)}</span>
+                <span className="tabular-nums text-muted">{formatNumber(item.count, locale)}</span>
+                <span className="w-10 text-end font-semibold tabular-nums">
+                  {formatPercent(item.count / total, locale)}
+                </span>
               </li>
             ))}
           </ul>
-
-          {/* SVG text-anchor flips under dir=rtl, so the plot is laid out in physical
-              (LTR) terms and mirrored explicitly via axis props. Arabic text still
-              shapes and orders correctly. */}
-          <div aria-hidden="true" dir="ltr" className="mt-4 min-w-0">
-            <ResponsiveContainer width="100%" height={data.length * ROW_HEIGHT + 8}>
-              <BarChart
-                data={data}
-                layout="vertical"
-                margin={{ top: 4, right: 4, bottom: 4, left: 4 }}
-                barCategoryGap={10}
-              >
-                {/* In RTL the value axis runs right-to-left and the labels sit on the right. */}
-                <XAxis type="number" hide reversed={isRtl} domain={[0, "dataMax + 2"]} />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  orientation={isRtl ? "right" : "left"}
-                  width={112}
-                  tickLine={false}
-                  axisLine={false}
-                  interval={0}
-                  tick={{ fontSize: 12, fill: LABEL_COLOR }}
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--color-paper-deep)" }}
-                  content={(props) => <CategoryTooltip {...props} total={total} />}
-                />
-                <Bar
-                  dataKey="count"
-                  fill={BAR_COLOR}
-                  barSize={9}
-                  isAnimationActive={false}
-                >
-                  <LabelList
-                    dataKey="count"
-                    position="right"
-                    formatter={(value: unknown) => formatNumber(Number(value), locale)}
-                    style={{ fontSize: 12, fontWeight: 600, fill: LABEL_COLOR }}
-                  />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </>
+        </div>
       )}
     </section>
   );

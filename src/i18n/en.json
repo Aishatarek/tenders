@@ -4,8 +4,7 @@
     "description": "Search, filter and track public tenders in one place."
   },
   "brand": {
-    "name": "Tender Explorer",
-    "tagline": "Public tenders, organised"
+    "name": "Tender Explorer"
   },
   "header": {
     "skipToContent": "Skip to main content",
@@ -20,16 +19,17 @@
     "switchTo": "Switch language to {language}"
   },
   "page": {
-    "title": "Tender opportunities",
-    "subtitle": "Search, filter and shortlist public tenders across the Kingdom.",
+    "title": "Discover government tenders easily",
+    "subtitle": "Search, filter and shortlist public tenders across the Kingdom, all in one place.",
     "footerNote": "All tender data is fictional and provided for demonstration only."
   },
   "filters": {
-    "title": "Search and filters",
+    "title": "Filters",
     "search": {
       "label": "Search tenders",
       "placeholder": "Search by tender title",
-      "clear": "Clear search"
+      "clear": "Clear search",
+      "submit": "Search"
     },
     "category": {
       "label": "Category",
@@ -48,7 +48,6 @@
       "deadline_asc": "Deadline: soonest first",
       "deadline_desc": "Deadline: latest first"
     },
-    "savedOnly": "Saved only ({count})",
     "reset": "Reset filters"
   },
   "categories": {
@@ -85,13 +84,12 @@
     "deadline": "Deadline",
     "published": "Published",
     "value": "Estimated value",
-    "save": "Save tender",
-    "unsave": "Remove from saved",
-    "saveShort": "Save",
-    "savedShort": "Saved",
     "saveAria": "Save tender {id}",
     "unsaveAria": "Remove tender {id} from saved",
-    "unknownValue": "Not available"
+    "category": "Category",
+    "reference": "Reference",
+    "description": "Description",
+    "viewAria": "View details of tender {id}"
   },
   "toast": {
     "saved": "Tender {id} saved",
@@ -103,22 +101,21 @@
     "previous": "Previous",
     "next": "Next",
     "page": "Page {page}",
-    "pageOf": "Page {page} of {total}"
+    "pageOf": "Page {page} of {total}",
+    "topLabel": "Page navigation above the results"
   },
   "chart": {
     "title": "Tenders by category",
     "subtitle": "Based on all tenders matching your filters",
-    "tooltipCount": "Tenders",
-    "tooltipShare": "{share} of results",
     "empty": "No data to chart for the current filters.",
-    "summary": "Chart: number of tenders per category, {total} in total."
+    "total": "Total"
   },
   "states": {
     "loading": "Loading tenders…",
     "empty": {
       "title": "No tenders match your criteria",
       "description": "Try a different search term, or remove some filters to see more results.",
-      "noSaved": "You have not saved any tenders yet. Use the bookmark on a tender to shortlist it.",
+      "noSaved": "You have not saved any tenders yet. Use the heart on a tender to shortlist it.",
       "reset": "Reset filters"
     },
     "error": {
@@ -132,7 +129,23 @@
     "title": "Saved tenders",
     "subtitle": "Your shortlist. Saved tenders stay on this device.",
     "emptyTitle": "No saved tenders yet",
-    "emptyDescription": "Use the bookmark on any tender to add it to your shortlist, and it will show up here.",
+    "emptyDescription": "Use the heart on any tender to add it to your shortlist, and it will show up here.",
     "browse": "Browse tenders"
+  },
+  "stats": {
+    "label": "Summary of matching tenders",
+    "total": "Total tenders",
+    "open": "Open tenders",
+    "closingSoon": "Closing soon",
+    "regions": "Regions"
+  },
+  "tabs": {
+    "label": "Tender lists",
+    "all": "All tenders ({count})",
+    "saved": "Saved tenders ({count})"
+  },
+  "details": {
+    "view": "View details",
+    "close": "Close"
   }
 }
