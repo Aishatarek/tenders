@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback } from "react";
-import { LOCALE_DIRECTION, type Locale, type TextDirection } from "@/i18n/config";
+import { useHydrated } from "@/lib/use-hydrated";
+import { DEFAULT_LOCALE, LOCALE_DIRECTION, type Locale, type TextDirection } from "@/i18n/config";
 import { translate, type TranslateFn } from "@/i18n/translate";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectLocale, setLocale } from "@/features/locale/store/locale-slice";
@@ -16,7 +17,9 @@ interface UseLocaleResult {
 /** The current language, its direction, a setter, and the `t()` translate function. */
 export function useLocale(): UseLocaleResult {
   const dispatch = useAppDispatch();
-  const locale = useAppSelector(selectLocale);
+  const storedLocale = useAppSelector(selectLocale);
+  // The server renders the default language; switch only after hydration.
+  const locale = useHydrated() ? storedLocale : DEFAULT_LOCALE;
 
   const t = useCallback<TranslateFn>(
     (key, params) => translate(locale, key, params),

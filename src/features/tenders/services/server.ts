@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { LOCALES } from "@/i18n/config";
@@ -56,4 +57,14 @@ export function parseTenders(raw: unknown): Tender[] {
 export async function readTenders(): Promise<Tender[]> {
   const contents = await readFile(TENDERS_FILE, "utf-8");
   return parseTenders(JSON.parse(contents));
+}
+
+/**
+ * Cached read for Server Components, so pages can render tenders into the
+ * HTML (SEO) without hitting the disk on every request.
+ */
+export async function getTenders(): Promise<Tender[]> {
+  "use cache";
+  cacheLife("minutes");
+  return readTenders();
 }

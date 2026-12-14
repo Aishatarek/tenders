@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useAppDispatch, useAppSelector, useAppStore } from "@/store/hooks";
 import {
   selectSavedHydrated,
@@ -12,11 +13,16 @@ import { saveTender, unsaveTender } from "@/features/saved-tenders/store/saved-t
  * Saved tender ids from the Redux store, shared by every page and component.
  * Empty until `hydrated` is true (ids are restored from localStorage after mount).
  */
+const NO_IDS: ReadonlySet<string> = new Set();
+
 export function useSavedTenders() {
   const dispatch = useAppDispatch();
   const store = useAppStore();
-  const savedIds = useAppSelector(selectSavedIdSet);
-  const hydrated = useAppSelector(selectSavedHydrated);
+  const ready = useHydrated();
+  const storedIds = useAppSelector(selectSavedIdSet);
+  const storedHydrated = useAppSelector(selectSavedHydrated);
+  const savedIds = ready ? storedIds : NO_IDS;
+  const hydrated = ready && storedHydrated;
 
   const isSaved = useCallback((id: string) => savedIds.has(id), [savedIds]);
 

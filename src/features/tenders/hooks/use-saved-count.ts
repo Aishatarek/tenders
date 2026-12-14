@@ -3,6 +3,7 @@
 import { createSelector } from "@reduxjs/toolkit";
 import { selectSavedIds } from "@/features/saved-tenders";
 import { tendersApi } from "@/features/tenders/services/api";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useAppSelector } from "@/store/hooks";
 import type { RootState } from "@/store/make-store";
 
@@ -21,5 +22,6 @@ const selectSavedCount = createSelector(
 );
 
 export function useSavedCount(): number {
-  return useAppSelector(selectSavedCount);
+  const count = useAppSelector(selectSavedCount);
+  return useHydrated() ? count : 0;
 }

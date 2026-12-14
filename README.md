@@ -41,6 +41,15 @@ A soft lavender dashboard: a sidebar, a hero with the search box, summary cards,
 - **Cards.** The dataset has no images, so each card shows a coloured category tile with an icon instead of a photo. "View details" opens a native `<dialog>` with the full description.
 - **Tokens.** One violet brand colour, white cards and soft shadows, all in `src/app/globals.css`; IBM Plex Sans Arabic for both languages. Category colours live in `category-theme.ts`.
 
+## Server rendering and SEO
+
+`/tenders` is rendered on the server with its tenders in the HTML, for every filtered or paginated URL (`?status=open&page=2`), so crawlers and slow clients get real content, not a skeleton.
+
+- The page awaits `searchParams` and reads the data with a cached `getTenders()` (`"use cache"`, `cacheLife("minutes")`), inside a Suspense boundary.
+- `TendersSeed` puts those tenders into the RTK Query cache before the explorer renders, so the client does not refetch on load. Retry and refetching still call `GET /api/tenders`.
+- Saved ids and the chosen language only exist in the browser, so the server HTML is always Arabic with nothing saved. `useHydrated()` makes the first client render match that, and the stored values apply right after.
+- `/tenders/saved` is personal, so it is `noindex`.
+
 ## Technology choices
 
 | Choice | Why |
