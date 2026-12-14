@@ -13,8 +13,8 @@ import {
 } from "recharts";
 import { useLocale } from "@/contexts/locale-context";
 import { formatNumber, formatPercent } from "@/lib/format";
-import type { TenderCategory } from "../types/tender";
-import type { CategoryCount } from "../utils/category-stats";
+import type { TenderCategory } from "@/features/tenders/types";
+import type { CategoryCount } from "@/features/tenders/utils/pipeline";
 
 interface ChartDatum {
   category: TenderCategory;

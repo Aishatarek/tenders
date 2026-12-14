@@ -1,6 +1,6 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
-import { tendersApi } from "@/features/tenders/services/tenders-api";
-import { savedTendersReducer } from "@/features/tenders/store/saved-tenders-slice";
+import { savedTendersReducer } from "@/features/saved-tenders/saved-tenders-slice";
+import { baseApi } from "./base-api";
 
 /**
  * Built once at module load, not inside `makeStore`. Redux's `combineReducers`
@@ -10,19 +10,15 @@ import { savedTendersReducer } from "@/features/tenders/store/saved-tenders-slic
  * *state* is per store.
  */
 const rootReducer = combineReducers({
-  [tendersApi.reducerPath]: tendersApi.reducer,
+  [baseApi.reducerPath]: baseApi.reducer,
   savedTenders: savedTendersReducer,
 });
 
-/**
- * Store factory. A new store is created per provider instance (never a
- * module-level singleton) so state is never shared between server requests.
- */
+/** A new store per provider instance (never a module singleton), so state is never shared between requests. */
 export function makeStore() {
   return configureStore({
     reducer: rootReducer,
-    middleware: (getDefaultMiddleware) =>
-      getDefaultMiddleware().concat(tendersApi.middleware),
+    middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(baseApi.middleware),
   });
 }
 

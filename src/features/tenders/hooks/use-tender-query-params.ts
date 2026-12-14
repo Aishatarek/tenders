@@ -8,7 +8,7 @@ import {
   parseTenderQuery,
   serializeTenderQuery,
   type TenderQuery,
-} from "../utils/query-params";
+} from "@/features/tenders/utils/query-params";
 
 type NavigationMode = "push" | "replace";
 

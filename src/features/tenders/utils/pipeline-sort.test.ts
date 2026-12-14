@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sortTendersByDeadline } from "./sort-tenders";
+import { sortTendersByDeadline } from "./pipeline";
 import { makeTender } from "./test-fixtures";
 
 const tenders = [

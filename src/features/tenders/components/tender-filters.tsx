@@ -8,13 +8,13 @@ import {
   TENDER_CATEGORIES,
   TENDER_REGIONS,
   TENDER_STATUSES,
-} from "../types/tender";
+} from "@/features/tenders/types";
 import {
   SORT_ORDERS,
   hasActiveFilters,
   parseOption,
   type TenderQuery,
-} from "../utils/query-params";
+} from "@/features/tenders/utils/query-params";
 import { TenderSearchInput } from "./tender-search-input";
 
 interface TenderFiltersProps {

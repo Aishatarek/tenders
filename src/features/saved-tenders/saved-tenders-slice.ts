@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import { createSelector, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 export interface SavedTendersState {
   /** Tender ids only, never duplicated. */
@@ -33,3 +33,17 @@ const savedTendersSlice = createSlice({
 export const { saveTender, unsaveTender, savedTendersRestored } =
   savedTendersSlice.actions;
 export const savedTendersReducer = savedTendersSlice.reducer;
+
+// ----------------------------------------------------------------- selectors
+// Typed against the slice's own state shape, so this feature does not depend on the store.
+
+type WithSavedTenders = { savedTenders: SavedTendersState };
+
+export const selectSavedIds = (state: WithSavedTenders) => state.savedTenders.ids;
+export const selectSavedHydrated = (state: WithSavedTenders) => state.savedTenders.hydrated;
+
+/** Memoised so consumers only re-render when the ids actually change. */
+export const selectSavedIdSet = createSelector(
+  [selectSavedIds],
+  (ids): ReadonlySet<string> => new Set(ids),
+);

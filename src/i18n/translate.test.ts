@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import ar from "./ar.json";
-import en from "./en.json";
-import { translate } from "./translate";
+import ar from "@/i18n/ar.json";
+import en from "@/i18n/en.json";
+import { translate } from "@/i18n/translate";
 
 function leafPaths(node: unknown, prefix = ""): string[] {
   if (typeof node === "string") return [prefix];

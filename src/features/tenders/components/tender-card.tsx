@@ -3,8 +3,8 @@
 import { Banknote, Building2, CalendarClock, MapPin, type LucideIcon } from "lucide-react";
 import { useLocale } from "@/contexts/locale-context";
 import { formatCurrency, formatDate } from "@/lib/format";
-import type { Tender } from "../types/tender";
-import { SaveTenderButton } from "./save-tender-button";
+import type { Tender } from "@/features/tenders/types";
+import { SaveTenderButton } from "@/features/saved-tenders";
 import { TenderStatusBadge } from "./tender-status-badge";
 
 interface TenderCardProps {

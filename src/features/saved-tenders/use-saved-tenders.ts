@@ -5,8 +5,8 @@ import { useAppDispatch, useAppSelector, useAppStore } from "@/store/hooks";
 import {
   selectSavedHydrated,
   selectSavedIdSet,
-} from "../store/saved-tenders-selectors";
-import { saveTender, unsaveTender } from "../store/saved-tenders-slice";
+} from "./saved-tenders-slice";
+import { saveTender, unsaveTender } from "./saved-tenders-slice";
 
 /**
  * Saved tender ids from the Redux store, shared by every page and component.

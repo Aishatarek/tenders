@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { LOCALES } from "@/i18n/config";
 import {
   TENDER_CATEGORIES,
@@ -5,26 +7,28 @@ import {
   TENDER_STATUSES,
   type LocalizedText,
   type Tender,
-} from "../types/tender";
+} from "./types";
+
+/*
+ * Server-only: loads the tenders dataset for `GET /api/tenders`.
+ * Never import this from client code.
+ */
+
+const TENDERS_FILE = path.join(process.cwd(), "data", "tenders.json");
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isOneOf<T extends string>(
-  options: readonly T[],
-  value: unknown,
-): value is T {
+function isOneOf<T extends string>(options: readonly T[], value: unknown): value is T {
   return typeof value === "string" && (options as readonly string[]).includes(value);
 }
 
 function isLocalizedText(value: unknown): value is LocalizedText {
-  return (
-    isRecord(value) && LOCALES.every((locale) => typeof value[locale] === "string")
-  );
+  return isRecord(value) && LOCALES.every((locale) => typeof value[locale] === "string");
 }
 
-export function isTender(value: unknown): value is Tender {
+function isTender(value: unknown): value is Tender {
   return (
     isRecord(value) &&
     typeof value.id === "string" &&
@@ -43,12 +47,13 @@ export function isTender(value: unknown): value is Tender {
 
 /** Narrows untrusted JSON to `Tender[]`, throwing when any record is malformed. */
 export function parseTenders(raw: unknown): Tender[] {
-  if (!Array.isArray(raw)) {
-    throw new Error("Tenders data must be an array.");
-  }
+  if (!Array.isArray(raw)) throw new Error("Tenders data must be an array.");
   const invalidIndex = raw.findIndex((item) => !isTender(item));
-  if (invalidIndex !== -1) {
-    throw new Error(`Tender at index ${invalidIndex} is malformed.`);
-  }
+  if (invalidIndex !== -1) throw new Error(`Tender at index ${invalidIndex} is malformed.`);
   return raw as Tender[];
+}
+
+export async function readTenders(): Promise<Tender[]> {
+  const contents = await readFile(TENDERS_FILE, "utf-8");
+  return parseTenders(JSON.parse(contents));
 }

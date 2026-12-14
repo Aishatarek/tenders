@@ -1,5 +1,5 @@
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
-import { parseIsoDate } from "./dates";
+import { parseIsoDate } from "@/lib/dates";
 
 /** Shown wherever a value is missing or cannot be formatted. */
 export const EMPTY_VALUE = "—";

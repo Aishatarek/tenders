@@ -5,9 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLocale } from "@/contexts/locale-context";
 import { formatNumber } from "@/lib/format";
-import { selectSavedCount } from "@/features/tenders/store/saved-tenders-selectors";
-import { useAppSelector } from "@/store/hooks";
-import { LanguageSwitcher } from "./language-switcher";
+import { useSavedCount } from "@/features/tenders/hooks/use-saved-count";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 
 const NAV_LINK =
   "inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors";
@@ -15,7 +14,7 @@ const NAV_LINK =
 export function AppHeader() {
   const { t, locale } = useLocale();
   const pathname = usePathname();
-  const savedCount = useAppSelector(selectSavedCount);
+  const savedCount = useSavedCount();
   const onSavedPage = pathname.startsWith("/tenders/saved");
 
   const linkClass = (active: boolean) =>

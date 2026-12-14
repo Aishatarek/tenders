@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "@/contexts/locale-context";
-import type { TenderStatus } from "../types/tender";
+import type { TenderStatus } from "@/features/tenders/types";
 
 const STATUS_STYLES: Record<TenderStatus, string> = {
   open: "bg-emerald-50 text-emerald-800 ring-emerald-600/25",

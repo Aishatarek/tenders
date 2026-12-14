@@ -1,4 +1,4 @@
-import type { Tender } from "../types/tender";
+import type { Tender } from "@/features/tenders/types";
 
 export function makeTender(overrides: Partial<Tender> & { id: string }): Tender {
   return {

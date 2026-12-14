@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale } from "@/contexts/locale-context";
 import { formatNumber } from "@/lib/format";
-import { getPageWindow } from "../utils/paginate";
+import { getPageWindow } from "@/features/tenders/utils/paginate";
 
 interface TenderPaginationProps {
   page: number;

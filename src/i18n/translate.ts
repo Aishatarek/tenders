@@ -1,6 +1,6 @@
-import ar from "./ar.json";
-import en from "./en.json";
-import { INTL_LOCALE, type Locale } from "./config";
+import ar from "@/i18n/ar.json";
+import en from "@/i18n/en.json";
+import { INTL_LOCALE, type Locale } from "@/i18n/config";
 
 export type Dictionary = typeof en;
 

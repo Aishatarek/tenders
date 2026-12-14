@@ -53,32 +53,42 @@ No Zustand. Client state is split by purpose: URL params for search/filters/sort
 ```
 data/tenders.json                    dataset (server only)
 src/
-  app/
+  app/                               routes only
     api/tenders/route.ts             GET /api/tenders
-    tenders/page.tsx                 all tenders (Suspense around the explorer)
+    tenders/page.tsx                 all tenders
     tenders/saved/page.tsx           saved tenders
-    layout.tsx, providers.tsx        fonts, <html lang/dir>, QueryClient + locale providers
-  features/tenders/
-    types/                           Tender types and the category/status/region constants
-    server/read-tenders.ts           reads + validates the JSON (server only)
-    services/tenders-api.ts          RTK Query `tendersApi` (the only place that calls the API)
-    store/                           saved-tenders slice, selectors and localStorage persistence
-    utils/                           pure logic: query params, filter, sort, paginate, stats, pipeline
-    hooks/                           useTendersQuery, useTenderQueryParams, useSavedTenders, useSaveFeedback
-    components/                      explorer, filters, card, list, pagination, chart, skeletons, toast
+    layout.tsx, providers.tsx        fonts, <html lang/dir>, store + locale providers
+  store/                             Redux wiring (no business logic)
+    base-api.ts                      the single RTK Query API (transport only)
+    make-store.ts                    root reducer + store factory
+    hooks.ts, store-provider.tsx     typed hooks, <Provider>
+  features/
+    tenders/                         tender data + listing UI
+      api.ts                         tenders endpoints, injected into baseApi
+      types.ts                       Tender types and category/status/region constants
+      server.ts                      reads + validates the JSON (API route only)
+      components/                    explorer, saved view, filters, card, list, pagination, chart, skeletons
+      hooks/                         useTendersQuery, useTenderQueryParams, useSavedCount
+      utils/                         query-params.ts (URL state), pipeline.ts (filter/sort/stats), paginate.ts
+    saved-tenders/                   everything about saving a tender
+      saved-tenders-slice.ts         slice (ids only) + selectors
+      saved-tenders-persistence.ts   localStorage restore / persist / cross-tab sync
+      use-saved-tenders.ts, use-save-feedback.ts, save-tender-button.tsx, save-toast.tsx
+      index.ts                       the feature's public API
   components/{layout,ui}/            header, language switcher, shell; button, select, skeleton, state message
-  store/                             makeStore, typed hooks, StoreProvider
   contexts/locale-context.tsx        language state, `t()`, `lang`/`dir` sync
-  i18n/{ar,en}.json, translate.ts    all UI strings + typed lookup
+  i18n/                              ar.json, en.json, typed translate()
   lib/                               Intl formatters, date parsing, localStorage store
 ```
 
 **Data pipeline.** `processTenders()` is the single path: `filter -> sort -> (category stats) -> paginate`. The list, pagination and chart all read its result, so they cannot disagree, and the chart is built from the pre-pagination set.
 
 **Redux and RTK Query.**
-- `store/make-store.ts` builds a store per provider instance (never a module singleton) from two reducers: the RTK Query `tendersApi` and the `savedTenders` slice. `store/hooks.ts` exports typed `useAppDispatch`, `useAppSelector`, `useAppStore`.
-- `tendersApi` uses `fetchBaseQuery({ baseUrl: "/api" })` wrapped in `retry` (one retry), one `getTenders` endpoint, and a 5-minute `keepUnusedDataFor`. Components use the small `useTendersQuery` facade, so loading, error and retry behave as before; both pages share one cached request.
-- The `savedTenders` slice holds `{ ids, hydrated }` with `saveTender`, `unsaveTender` and `savedTendersRestored`. It is empty on the server and during the first client render, so there is no hydration mismatch. After mount, `StoreProvider` calls `connectSavedTendersPersistence`, which restores ids from `localStorage` (same key as before, so existing data survives), writes every later change back (only once hydrated, so an empty state can never overwrite stored data), and applies changes from other tabs. `localStorage` is never touched during server rendering.
+- **One API, many injections.** `store/base-api.ts` creates the only RTK Query API (`fetchBaseQuery` on `/api`, one retry, 5-minute cache) with no endpoints. Each feature adds its own with `baseApi.injectEndpoints`; `features/tenders/api.ts` injects `getTenders`. A new feature (e.g. tender details) adds an `api.ts` of its own and touches nothing in `store/`.
+- **One slice per feature.** `saved-tenders` owns its slice, selectors and persistence. `store/make-store.ts` only combines `baseApi.reducer` and the feature reducers; it holds no logic. Typed `useAppDispatch` / `useAppSelector` / `useAppStore` live in `store/hooks.ts`.
+- **Facades.** Components use `useTendersQuery` and `useSavedTenders` rather than the raw Redux/RTK hooks, so they depend on a small stable shape.
+- **Saved ids** are `{ ids, hydrated }`: empty on the server and during the first client render (no hydration mismatch). After mount, `StoreProvider` runs `connectSavedTendersPersistence`, which restores ids from `localStorage` (same key as before, so existing data survives), writes every later change back (only once hydrated, so an empty state can never overwrite stored data), and applies changes from other tabs. `localStorage` is never touched during server rendering.
+- **Dependency direction:** `tenders` imports `saved-tenders` (never the reverse), and features import `store/` only for hooks and `baseApi`.
 
 **API.** `GET /api/tenders` reads the file per request, validates its shape, and returns `{ data, meta: { total } }`. Failures return `500` with `{ error: { code, message } }`; other methods get `405`. The frontend never imports the JSON.
 

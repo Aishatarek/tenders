@@ -1,6 +1,6 @@
-import type { AppStore } from "@/store/make-store";
-import { parseSavedIds } from "../utils/saved-ids";
-import { savedTendersRestored } from "./saved-tenders-slice";
+import type { Store } from "@reduxjs/toolkit";
+import { parseSavedIds } from "./saved-ids";
+import { savedTendersRestored, type SavedTendersState } from "./saved-tenders-slice";
 
 /** Unchanged from the previous implementation, so existing saved tenders survive the migration. */
 export const SAVED_TENDERS_STORAGE_KEY = "tender-explorer.saved-tenders";
@@ -32,7 +32,9 @@ function writeSavedIds(ids: readonly string[]) {
  *
  * Returns a cleanup function that removes both listeners.
  */
-export function connectSavedTendersPersistence(store: AppStore): () => void {
+export function connectSavedTendersPersistence(
+  store: Store<{ savedTenders: SavedTendersState }>,
+): () => void {
   const current = store.getState().savedTenders.ids;
   store.dispatch(savedTendersRestored([...readSavedIds(), ...current]));
 

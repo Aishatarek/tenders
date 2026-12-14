@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale } from "@/contexts/locale-context";
-import type { Tender } from "../types/tender";
+import type { Tender } from "@/features/tenders/types";
 import { TenderCard } from "./tender-card";
 
 interface TenderListProps {

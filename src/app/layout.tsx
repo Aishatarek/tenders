@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { DEFAULT_LOCALE, LOCALE_DIRECTION } from "@/i18n/config";
 import { AppShell } from "@/components/layout/app-shell";
-import { Providers } from "./providers";
-import "./globals.css";
+import { Providers } from "@/app/providers";
+import "@/app/globals.css";
 
 // One family covers both Arabic and Latin glyphs, so the two languages
 // share a consistent typographic voice.

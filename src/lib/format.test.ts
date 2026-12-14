@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_VALUE, formatCurrency, formatDate, formatNumber } from "./format";
+import { EMPTY_VALUE, formatCurrency, formatDate, formatNumber } from "@/lib/format";
 
 describe("formatNumber", () => {
   it("formats per locale", () => {

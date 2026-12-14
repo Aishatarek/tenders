@@ -1,9 +1,9 @@
 import { connection, NextResponse } from "next/server";
-import { readTenders } from "@/features/tenders/server/read-tenders";
+import { readTenders } from "@/features/tenders/server";
 import type {
   ApiErrorResponse,
   TendersResponse,
-} from "@/features/tenders/types/tender";
+} from "@/features/tenders/types";
 
 export async function GET() {
   // Opt out of build-time prerendering so the file is read per request.

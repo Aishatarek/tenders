@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Provider } from "react-redux";
-import { connectSavedTendersPersistence } from "@/features/tenders/store/saved-tenders-persistence";
+import { connectSavedTendersPersistence } from "@/features/saved-tenders";
 import { makeStore } from "./make-store";
 
 export function StoreProvider({ children }: { children: ReactNode }) {

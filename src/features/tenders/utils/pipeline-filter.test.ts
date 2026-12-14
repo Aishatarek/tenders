@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterTenders } from "./filter-tenders";
+import { filterTenders } from "./pipeline";
 import { DEFAULT_TENDER_QUERY, type TenderQuery } from "./query-params";
 import { makeTender } from "./test-fixtures";
 

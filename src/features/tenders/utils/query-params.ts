@@ -5,7 +5,7 @@ import {
   type TenderCategory,
   type TenderRegion,
   type TenderStatus,
-} from "../types/tender";
+} from "@/features/tenders/types";
 
 export const SORT_ORDERS = ["deadline_asc", "deadline_desc"] as const;
 export type SortOrder = (typeof SORT_ORDERS)[number];

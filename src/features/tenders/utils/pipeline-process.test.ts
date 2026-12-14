@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseTenders } from "./validate-tenders";
+import { parseTenders } from "@/features/tenders/server";
 import { DEFAULT_TENDER_QUERY } from "./query-params";
-import { processTenders } from "./process-tenders";
+import { processTenders } from "./pipeline";
 
 const tenders = parseTenders(
   JSON.parse(readFileSync(path.join(process.cwd(), "data", "tenders.json"), "utf-8")),

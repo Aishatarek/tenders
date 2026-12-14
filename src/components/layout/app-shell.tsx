@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useLocale } from "@/contexts/locale-context";
-import { AppHeader } from "./app-header";
+import { AppHeader } from "@/components/layout/app-header";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useLocale();
