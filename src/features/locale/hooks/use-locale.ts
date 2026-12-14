@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { LOCALE_DIRECTION, type Locale, type TextDirection } from "@/i18n/config";
 import { translate, type TranslateFn } from "@/i18n/translate";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { selectLocale, setLocale } from "./locale-slice";
+import { selectLocale, setLocale } from "@/features/locale/store/locale-slice";
 
 interface UseLocaleResult {
   locale: Locale;

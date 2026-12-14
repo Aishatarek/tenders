@@ -1,6 +1,6 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
-import { localeReducer } from "@/features/locale/locale-slice";
-import { savedTendersReducer } from "@/features/saved-tenders/saved-tenders-slice";
+import { localeReducer } from "@/features/locale/store/locale-slice";
+import { savedTendersReducer } from "@/features/saved-tenders/store/saved-tenders-slice";
 import { baseApi } from "./base-api";
 
 /**

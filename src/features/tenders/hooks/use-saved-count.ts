@@ -2,7 +2,7 @@
 
 import { createSelector } from "@reduxjs/toolkit";
 import { selectSavedIds } from "@/features/saved-tenders";
-import { tendersApi } from "@/features/tenders/api";
+import { tendersApi } from "@/features/tenders/services/api";
 import { useAppSelector } from "@/store/hooks";
 import type { RootState } from "@/store/make-store";
 

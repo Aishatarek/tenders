@@ -7,7 +7,7 @@ import {
   TENDER_STATUSES,
   type LocalizedText,
   type Tender,
-} from "./types";
+} from "@/features/tenders/types";
 
 /*
  * Server-only: loads the tenders dataset for `GET /api/tenders`.

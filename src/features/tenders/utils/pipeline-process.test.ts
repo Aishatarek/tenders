@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseTenders } from "@/features/tenders/server";
+import { parseTenders } from "@/features/tenders/services/server";
 import { DEFAULT_TENDER_QUERY } from "./query-params";
 import { processTenders } from "./pipeline";
 

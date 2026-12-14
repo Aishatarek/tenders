@@ -1,5 +1,5 @@
 import { connection, NextResponse } from "next/server";
-import { readTenders } from "@/features/tenders/server";
+import { readTenders } from "@/features/tenders/services/server";
 import type {
   ApiErrorResponse,
   TendersResponse,

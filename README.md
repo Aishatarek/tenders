@@ -62,20 +62,25 @@ src/
     make-store.ts                    root reducer + store factory
     connect-persistence.ts           the one Redux <-> localStorage bridge, used by every persisted slice
     hooks.ts, store-provider.tsx     typed hooks, <Provider>
-  features/
+  features/                          every feature has the same layout:
     tenders/                         tender data + listing UI
-      api.ts                         tenders endpoints, injected into baseApi
-      types.ts                       Tender types and category/status/region constants
-      server.ts                      reads + validates the JSON (API route only)
       components/                    explorer, saved view, filters, card, list, pagination, chart, skeletons
       hooks/                         useTendersQuery, useTenderQueryParams, useSavedCount
+      services/                      api.ts (RTK Query endpoints, injected into baseApi), server.ts (reads + validates the JSON for the API route)
       utils/                         query-params.ts (URL state), pipeline.ts (filter/sort/stats), paginate.ts
-    locale/                          language: slice, persistence, `useLocale()` (locale, dir, t)
+      types.ts                       Tender types and category/status/region constants
     saved-tenders/                   everything about saving a tender
-      saved-tenders-slice.ts         slice (ids only) + selectors
-      saved-tenders-persistence.ts   localStorage restore / persist / cross-tab sync
-      use-saved-tenders.ts, use-save-feedback.ts, save-tender-button.tsx, save-toast.tsx
+      components/                    save button, toast
+      hooks/                         useSavedTenders, useSaveFeedback
+      services/                      localStorage persistence config
+      store/                         Redux slice (ids only) + selectors
+      utils/                         saved-ids parsing
       index.ts                       the feature's public API
+    locale/                          language
+      hooks/                         useLocale() (locale, dir, t)
+      services/                      localStorage persistence + <html lang/dir> sync
+      store/                         Redux slice
+      index.ts
   components/{layout,ui}/            header, language switcher, shell; button, select, skeleton, state message
   i18n/                              ar.json, en.json, typed translate()
   lib/                               Intl formatters, date parsing

@@ -1,10 +1,10 @@
 import type { PersistenceConfig } from "@/store/connect-persistence";
-import { parseSavedIds } from "./saved-ids";
+import { parseSavedIds } from "@/features/saved-tenders/utils/saved-ids";
 import {
   savedTendersRestored,
   selectSavedIds,
   type SavedTendersState,
-} from "./saved-tenders-slice";
+} from "@/features/saved-tenders/store/saved-tenders-slice";
 
 /** Persisted in localStorage under the same key as before, so existing saved tenders survive. */
 export const savedTendersPersistence: PersistenceConfig<

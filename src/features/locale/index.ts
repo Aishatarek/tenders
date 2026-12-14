@@ -1,3 +1,4 @@
 // Public surface of the locale feature.
-export { localePersistence, localeReducer } from "./locale-slice";
-export { useLocale } from "./use-locale";
+export { useLocale } from "./hooks/use-locale";
+export { localePersistence } from "./services/locale-persistence";
+export { localeReducer } from "./store/locale-slice";

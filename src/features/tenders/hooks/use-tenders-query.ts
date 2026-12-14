@@ -1,6 +1,6 @@
 "use client";
 
-import { useGetTendersQuery } from "@/features/tenders/api";
+import { useGetTendersQuery } from "@/features/tenders/services/api";
 
 /**
  * Thin facade over the RTK Query hook so components depend on a small,

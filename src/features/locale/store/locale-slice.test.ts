@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { localePersistence, localeReducer, setLocale } from "./locale-slice";
+import { localePersistence } from "@/features/locale/services/locale-persistence";
+import { localeReducer, setLocale } from "./locale-slice";
 
 describe("locale slice", () => {
   it("defaults to Arabic", () => {

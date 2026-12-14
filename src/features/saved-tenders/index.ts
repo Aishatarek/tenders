@@ -1,12 +1,12 @@
 // Public surface of the saved-tenders feature.
-export { SaveTenderButton } from "./save-tender-button";
-export { SaveToast, type SaveToastState } from "./save-toast";
-export { savedTendersPersistence } from "./saved-tenders-persistence";
+export { SaveTenderButton } from "./components/save-tender-button";
+export { SaveToast, type SaveToastState } from "./components/save-toast";
+export { useSaveFeedback } from "./hooks/use-save-feedback";
+export { useSavedTenders } from "./hooks/use-saved-tenders";
+export { savedTendersPersistence } from "./services/saved-tenders-persistence";
 export {
   savedTendersReducer,
   selectSavedHydrated,
   selectSavedIds,
   selectSavedIdSet,
-} from "./saved-tenders-slice";
-export { useSaveFeedback } from "./use-save-feedback";
-export { useSavedTenders } from "./use-saved-tenders";
+} from "./store/saved-tenders-slice";

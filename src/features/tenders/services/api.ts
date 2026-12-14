@@ -1,5 +1,5 @@
 import { baseApi } from "@/store/base-api";
-import type { Tender, TendersResponse } from "./types";
+import type { Tender, TendersResponse } from "@/features/tenders/types";
 
 /** Tenders endpoints, injected into the shared `baseApi`. */
 export const tendersApi = baseApi.injectEndpoints({
