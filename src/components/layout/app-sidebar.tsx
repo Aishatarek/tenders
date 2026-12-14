@@ -1,10 +1,9 @@
 "use client";
 
-import { Gavel } from "lucide-react";
+import { Building2, Gavel } from "lucide-react";
 import Link from "next/link";
 import { useLocale } from "@/features/locale";
 import { SidebarNav } from "./sidebar-nav";
-import { Skyline } from "./skyline";
 
 export function BrandMark() {
   const { t } = useLocale();
@@ -26,7 +25,11 @@ export function AppSidebar() {
         <BrandMark />
       </div>
       <SidebarNav />
-      <Skyline className="mt-auto w-full px-3 pb-4" />
+      <div aria-hidden="true" className="mt-auto flex justify-center pb-8">
+        <span className="flex size-20 items-center justify-center rounded-full bg-brand-soft text-brand">
+          <Building2 className="size-10" strokeWidth={1.5} />
+        </span>
+      </div>
     </aside>
   );
 }

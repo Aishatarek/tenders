@@ -1,7 +1,7 @@
 "use client";
 
+import { FileCheck2 } from "lucide-react";
 import { useLocale } from "@/features/locale";
-import { HeroIllustration } from "./hero-illustration";
 
 export function TendersHero() {
   const { t } = useLocale();
@@ -14,7 +14,12 @@ export function TendersHero() {
         </h1>
         <p className="mt-2 text-base leading-7 text-muted">{t("page.subtitle")}</p>
       </div>
-      <HeroIllustration className="pointer-events-none absolute inset-y-4 end-6 hidden h-[calc(100%-2rem)] md:block" />
+      <span
+        aria-hidden="true"
+        className="absolute end-8 top-1/2 hidden size-28 -translate-y-1/2 items-center justify-center rounded-full bg-white/70 text-brand md:flex"
+      >
+        <FileCheck2 className="size-14" strokeWidth={1.5} />
+      </span>
     </section>
   );
 }
