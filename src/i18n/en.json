@@ -10,7 +10,8 @@
   "header": {
     "skipToContent": "Skip to main content",
     "navigationLabel": "Main navigation",
-    "tenders": "Tenders"
+    "tenders": "All tenders",
+    "saved": "Saved tenders"
   },
   "language": {
     "label": "Language",
@@ -30,9 +31,18 @@
       "placeholder": "Search by tender title",
       "clear": "Clear search"
     },
-    "category": { "label": "Category", "all": "All categories" },
-    "status": { "label": "Status", "all": "All statuses" },
-    "region": { "label": "Region", "all": "All regions" },
+    "category": {
+      "label": "Category",
+      "all": "All categories"
+    },
+    "status": {
+      "label": "Status",
+      "all": "All statuses"
+    },
+    "region": {
+      "label": "Region",
+      "all": "All regions"
+    },
     "sort": {
       "label": "Sort by",
       "deadline_asc": "Deadline: soonest first",
@@ -116,5 +126,12 @@
       "retry": "Retry",
       "retrying": "Retrying…"
     }
+  },
+  "savedPage": {
+    "title": "Saved tenders",
+    "subtitle": "Your shortlist. Saved tenders stay on this device.",
+    "emptyTitle": "No saved tenders yet",
+    "emptyDescription": "Use the bookmark on any tender to add it to your shortlist, and it will show up here.",
+    "browse": "Browse tenders"
   }
 }
