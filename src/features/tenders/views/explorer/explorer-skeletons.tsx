@@ -21,11 +21,15 @@ export function ChartSkeleton() {
 export function ExplorerSkeleton() {
   return (
     <div className="space-y-6">
-      <Skeleton className="h-56 rounded-3xl" />
+      <Skeleton className="h-44 rounded-3xl" />
       <StatsSkeleton />
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartSkeleton />
         <ChartSkeleton />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <Skeleton className="h-44 rounded-2xl" />
+        <Skeleton className="h-44 rounded-2xl" />
       </div>
       <TenderListSkeleton />
     </div>

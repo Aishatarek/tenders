@@ -29,7 +29,8 @@
       "label": "Search tenders",
       "placeholder": "Search by tender title",
       "clear": "Clear search",
-      "submit": "Search"
+      "submit": "Search",
+      "title": "Search"
     },
     "category": {
       "label": "Category",
@@ -108,7 +109,10 @@
     "title": "Tenders by category",
     "subtitle": "Based on all tenders matching your filters",
     "empty": "No data to chart for the current filters.",
-    "total": "Total"
+    "total": "Total",
+    "statusTitle": "Tenders by status",
+    "statusSubtitle": "Based on all tenders matching your filters",
+    "tooltipCount": "{count} tenders"
   },
   "states": {
     "loading": "Loading tenders…",

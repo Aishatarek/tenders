@@ -2,14 +2,8 @@
 
 import { useLocale } from "@/features/locale";
 import { HeroIllustration } from "./hero-illustration";
-import { TenderSearchInput } from "./tender-search-input";
 
-interface TendersHeroProps {
-  search: string;
-  onSearch: (value: string) => void;
-}
-
-export function TendersHero({ search, onSearch }: TendersHeroProps) {
+export function TendersHero() {
   const { t } = useLocale();
 
   return (
@@ -19,9 +13,6 @@ export function TendersHero({ search, onSearch }: TendersHeroProps) {
           {t("page.title")}
         </h1>
         <p className="mt-2 text-base leading-7 text-muted">{t("page.subtitle")}</p>
-        <div className="mt-6">
-          <TenderSearchInput value={search} onCommit={onSearch} />
-        </div>
       </div>
       <HeroIllustration className="pointer-events-none absolute inset-y-4 end-6 hidden h-[calc(100%-2rem)] md:block" />
     </section>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeTenders } from "./pipeline";
+import { countByStatus, summarizeTenders } from "./pipeline";
 import { makeTender } from "./test-fixtures";
 
 describe("summarizeTenders", () => {
@@ -15,5 +15,21 @@ describe("summarizeTenders", () => {
 
   it("is all zeros for an empty list", () => {
     expect(summarizeTenders([])).toEqual({ total: 0, open: 0, closingSoon: 0, regions: 0 });
+  });
+});
+
+describe("countByStatus", () => {
+  it("counts every status, including empty ones, in a stable order", () => {
+    const counts = countByStatus([
+      makeTender({ id: "a", status: "open" }),
+      makeTender({ id: "b", status: "open" }),
+      makeTender({ id: "c", status: "awarded" }),
+    ]);
+    expect(counts).toEqual([
+      { status: "open", count: 2 },
+      { status: "closing_soon", count: 0 },
+      { status: "closed", count: 0 },
+      { status: "awarded", count: 1 },
+    ]);
   });
 });

@@ -14,7 +14,7 @@ All tender data is **fictional** (`data/tenders.json`, 50 records, used exactly 
 - **URL state**: search, filters, sort, saved-only and page all live in the query string, so views are shareable and survive refresh and back/forward. Any change other than the page resets to page 1.
 - **Saved tenders** kept in a Redux slice (ids only), persisted in `localStorage`, deduplicated, restored after refresh and synced across pages and browser tabs, with a toast and a clear pressed state for feedback. The header badge counts only saved tenders that exist in the dataset.
 - **Arabic (default) / English** switcher persisted across refreshes; `lang` and `dir` on `<html>` follow the language; the whole layout mirrors in RTL.
-- **Category chart** (Recharts) counting the *filtered* dataset before pagination, with translated labels, a percentage legend and an empty state.
+- **Two charts** (Chart.js): tenders by category (doughnut) and by status (bars), both counting the *filtered* dataset before pagination, with translated labels, tooltips and an empty state.
 - **Loading skeletons, empty state with reset, error state with a working Retry.**
 - **Intl formatting** for numbers, SAR currency and dates.
 
@@ -37,7 +37,7 @@ npm test             # Vitest unit tests
 A soft lavender dashboard: a sidebar, a hero with the search box, summary cards, then a grid of tender cards.
 
 - **Layout.** The sidebar sits on the start side (right in Arabic, left in English) and is hidden below `lg`; on phones the All/Saved tabs above the results do the navigation. A top bar holds the language select.
-- **Summary cards and donut chart** are computed from the *filtered* tenders (`summarizeTenders`, `countByCategory`), so they follow the filters. The donut's legend carries every number, so the svg itself is `aria-hidden`.
+- **Summary cards and charts** are computed from the *filtered* tenders (`summarizeTenders`, `countByCategory`, `countByStatus`), so they follow the filters. Charts sit side by side, then search and filters side by side. The canvases are decorative (`aria-hidden`); the doughnut has an HTML legend and the bars a visually hidden list with the same numbers.
 - **Cards.** The dataset has no images, so each card shows a coloured category tile with an icon instead of a photo. "View details" opens a native `<dialog>` with the full description.
 - **Tokens.** One violet brand colour, white cards and soft shadows, all in `src/app/globals.css`; IBM Plex Sans Arabic for both languages. Category colours live in `category-theme.ts`.
 
@@ -59,7 +59,7 @@ A soft lavender dashboard: a sidebar, a hero with the search box, summary cards,
 | Tailwind CSS 4 | Logical utilities (`ps/pe/ms/me/start/end`) and the `rtl:` variant make mirroring straightforward. |
 | Redux Toolkit | Global client state (saved tender ids) in a typed slice shared by every page. |
 | RTK Query | Server state: loading/error/retry, caching and request de-duplication for `GET /api/tenders`, with no hand-rolled `useEffect` fetching. One data layer only: there is no TanStack Query. |
-| Recharts | Requested; donut chart. |
+| Chart.js | Charts drawn on canvas after mount (never on the server), with only the used parts registered. |
 | Lucide | Consistent icon set. |
 | Vitest | Fast unit tests for the pure pipeline. |
 
@@ -125,7 +125,7 @@ src/
 - **URL is the source of truth for filters.** The search box keeps a local draft and commits after 300 ms (or Enter/clear), replacing history entries so typing doesn't flood the back button. Other changes push history entries.
 - **Search matching.** Terms are AND-ed; Arabic normalisation unifies alef forms, `ى/ي`, `ة/ه`, diacritics, tatweel and Arabic-Indic digits.
 - **Sorting** puts missing/invalid deadlines last in both directions and breaks ties by id.
-- **Chart in RTL.** The donut wrapper is forced to `dir="ltr"`; the legend next to it follows the page direction.
+- **Charts in RTL.** Canvases draw left-to-right, so the doughnut wrapper is `dir="ltr"` and the bar chart mirrors itself (reversed category axis, value axis on the right) in Arabic. Legends follow the page direction.
 - **Arabic numerals and dates.** Arabic uses `ar-SA` with the Gregorian calendar (`-u-ca-gregory`), because `ar-SA` defaults to Umm al-Qura, which would disagree with the ISO dates in the data. Digits are Arabic-Indic, which is the locale default. Identifiers such as `TND-1001` stay Latin.
 - **Redux in a Cache Components app.** Next rejects `Math.random()` while rendering during prerender, and Redux's `combineReducers` calls it. The root reducer is therefore built once at module load rather than inside `makeStore`. Sharing the reducer function is safe; only state is per store.
 - **Saved page** reads the same RTK Query cache and runs the same `processTenders` pipeline with `savedOnly`, so it cannot drift from `/tenders`. It waits for `hydrated` before deciding the list is empty.

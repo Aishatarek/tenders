@@ -12,6 +12,8 @@ import { useTenderQueryParams } from "@/features/tenders/hooks/use-tender-query-
 import { useTendersQuery } from "@/features/tenders/hooks/use-tenders-query";
 import { processTenders } from "@/features/tenders/utils/pipeline";
 import { CategoryChart } from "./category-chart";
+import { StatusChart } from "./status-chart";
+import { TenderSearchCard } from "./tender-search-card";
 import { TenderListSkeleton } from "@/features/tenders/components/tender-list-skeleton";
 import { ChartSkeleton, StatsSkeleton } from "./explorer-skeletons";
 import { ResultsToolbar } from "@/features/tenders/components/results-toolbar";
@@ -48,7 +50,7 @@ export function TenderExplorer() {
 
   return (
     <div className="space-y-6">
-      <TendersHero search={query.search} onSearch={(search) => update({ search }, "replace")} />
+      <TendersHero />
 
       {isLoading ? (
         <StatsSkeleton />
@@ -56,14 +58,22 @@ export function TenderExplorer() {
         <TenderStats summary={processed.summary} />
       ) : null}
 
-      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="grid items-stretch gap-6 lg:grid-cols-2">
         {isLoading ? (
-          <ChartSkeleton />
+          <>
+            <ChartSkeleton />
+            <ChartSkeleton />
+          </>
         ) : processed ? (
-          <CategoryChart counts={processed.categoryCounts} />
-        ) : (
-          <div className="hidden lg:block" />
-        )}
+          <>
+            <CategoryChart counts={processed.categoryCounts} />
+            <StatusChart counts={processed.statusCounts} />
+          </>
+        ) : null}
+      </div>
+
+      <div className="grid items-stretch gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <TenderSearchCard search={query.search} onSearch={(search) => update({ search }, "replace")} />
         <TenderFilters query={query} onChange={update} onReset={reset} />
       </div>
 

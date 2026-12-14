@@ -2,8 +2,10 @@ import type { Locale } from "@/i18n/config";
 import { parseIsoDate } from "@/lib/dates";
 import {
   TENDER_CATEGORIES,
+  TENDER_STATUSES,
   type Tender,
   type TenderCategory,
+  type TenderStatus,
 } from "@/features/tenders/types";
 import { paginate, type Page } from "@/lib/pagination";
 import type { SortOrder, TenderQuery } from "./query-params";
@@ -121,6 +123,19 @@ export function countByCategory(tenders: readonly Tender[]): CategoryCount[] {
   }));
 }
 
+export interface StatusCount {
+  status: TenderStatus;
+  count: number;
+}
+
+/** Counts tenders per status, in a stable order that includes empty statuses. */
+export function countByStatus(tenders: readonly Tender[]): StatusCount[] {
+  return TENDER_STATUSES.map((status) => ({
+    status,
+    count: tenders.filter((tender) => tender.status === status).length,
+  }));
+}
+
 // ------------------------------------------------------------------- summary
 
 export interface TenderSummary {
@@ -149,6 +164,8 @@ export interface ProcessedTenders {
   page: Page<Tender>;
   /** Category counts over `filtered` (not just the visible page). */
   categoryCounts: CategoryCount[];
+  /** Status counts over `filtered`. */
+  statusCounts: StatusCount[];
   /** Headline numbers over `filtered`. */
   summary: TenderSummary;
 }
@@ -166,6 +183,7 @@ export function processTenders(
     filtered,
     page: paginate(filtered, query.page),
     categoryCounts: countByCategory(filtered),
+    statusCounts: countByStatus(filtered),
     summary: summarizeTenders(filtered),
   };
 }
