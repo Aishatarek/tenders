@@ -43,10 +43,9 @@ npm test             # Vitest unit tests
 | RTK Query | Server state: loading/error/retry, caching and request de-duplication for `GET /api/tenders`, with no hand-rolled `useEffect` fetching. One data layer only: there is no TanStack Query. |
 | Recharts | Requested; responsive container, tooltips. |
 | Lucide | Consistent icon set. |
-| `useSyncExternalStore` + a tiny localStorage store | The language preference only needs a small external store, so it stays outside Redux. The server snapshot is the default, so hydration cannot mismatch. |
 | Vitest | Fast unit tests for the pure pipeline. |
 
-No Zustand. Client state is split by purpose: URL params for search/filters/sort/page, Context for the locale, Redux for saved ids, and RTK Query for server data.
+No Zustand and no React Context. Two places hold state: the **URL** for search/filters/sort/page (shareable, survives refresh), and **Redux** for everything else (language, saved ids, and the RTK Query cache).
 
 ## Architecture
 
@@ -57,10 +56,11 @@ src/
     api/tenders/route.ts             GET /api/tenders
     tenders/page.tsx                 all tenders
     tenders/saved/page.tsx           saved tenders
-    layout.tsx, providers.tsx        fonts, <html lang/dir>, store + locale providers
+    layout.tsx                       fonts, <html lang/dir>, <StoreProvider>
   store/                             Redux wiring (no business logic)
     base-api.ts                      the single RTK Query API (transport only)
     make-store.ts                    root reducer + store factory
+    connect-persistence.ts           the one Redux <-> localStorage bridge, used by every persisted slice
     hooks.ts, store-provider.tsx     typed hooks, <Provider>
   features/
     tenders/                         tender data + listing UI
@@ -70,15 +70,15 @@ src/
       components/                    explorer, saved view, filters, card, list, pagination, chart, skeletons
       hooks/                         useTendersQuery, useTenderQueryParams, useSavedCount
       utils/                         query-params.ts (URL state), pipeline.ts (filter/sort/stats), paginate.ts
+    locale/                          language: slice, persistence, `useLocale()` (locale, dir, t)
     saved-tenders/                   everything about saving a tender
       saved-tenders-slice.ts         slice (ids only) + selectors
       saved-tenders-persistence.ts   localStorage restore / persist / cross-tab sync
       use-saved-tenders.ts, use-save-feedback.ts, save-tender-button.tsx, save-toast.tsx
       index.ts                       the feature's public API
   components/{layout,ui}/            header, language switcher, shell; button, select, skeleton, state message
-  contexts/locale-context.tsx        language state, `t()`, `lang`/`dir` sync
   i18n/                              ar.json, en.json, typed translate()
-  lib/                               Intl formatters, date parsing, localStorage store
+  lib/                               Intl formatters, date parsing
 ```
 
 **Data pipeline.** `processTenders()` is the single path: `filter -> sort -> (category stats) -> paginate`. The list, pagination and chart all read its result, so they cannot disagree, and the chart is built from the pre-pagination set.
@@ -87,7 +87,8 @@ src/
 - **One API, many injections.** `store/base-api.ts` creates the only RTK Query API (`fetchBaseQuery` on `/api`, one retry, 5-minute cache) with no endpoints. Each feature adds its own with `baseApi.injectEndpoints`; `features/tenders/api.ts` injects `getTenders`. A new feature (e.g. tender details) adds an `api.ts` of its own and touches nothing in `store/`.
 - **One slice per feature.** `saved-tenders` owns its slice, selectors and persistence. `store/make-store.ts` only combines `baseApi.reducer` and the feature reducers; it holds no logic. Typed `useAppDispatch` / `useAppSelector` / `useAppStore` live in `store/hooks.ts`.
 - **Facades.** Components use `useTendersQuery` and `useSavedTenders` rather than the raw Redux/RTK hooks, so they depend on a small stable shape.
-- **Saved ids** are `{ ids, hydrated }`: empty on the server and during the first client render (no hydration mismatch). After mount, `StoreProvider` runs `connectSavedTendersPersistence`, which restores ids from `localStorage` (same key as before, so existing data survives), writes every later change back (only once hydrated, so an empty state can never overwrite stored data), and applies changes from other tabs. `localStorage` is never touched during server rendering.
+- **Persistence.** The language and the saved ids are persisted by the same helper, `store/connect-persistence.ts`; each slice only supplies a small config (key, parse, serialize, restore action). `StoreProvider` connects them in an effect after mount: it restores the stored value, writes every later change back, and applies changes from other tabs. `localStorage` is never touched during server rendering. Saved ids use the same key as before, so existing data survives. Applying a language also sets `<html lang dir>` and the page title.
+- **Hydration.** Both slices start with defaults (Arabic, no saved ids) on the server and on the first client render, so hydration always matches; stored values arrive right after mount.
 - **Dependency direction:** `tenders` imports `saved-tenders` (never the reverse), and features import `store/` only for hooks and `baseApi`.
 
 **API.** `GET /api/tenders` reads the file per request, validates its shape, and returns `{ data, meta: { total } }`. Failures return `500` with `{ error: { code, message } }`; other methods get `405`. The frontend never imports the JSON.

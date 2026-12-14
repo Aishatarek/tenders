@@ -3,7 +3,7 @@
 import { RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { StateMessage } from "@/components/ui/state-message";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 
 interface TendersErrorStateProps {
   isRetrying: boolean;

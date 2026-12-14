@@ -3,7 +3,7 @@
 import { Bookmark, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import {
   TENDER_CATEGORIES,
   TENDER_REGIONS,

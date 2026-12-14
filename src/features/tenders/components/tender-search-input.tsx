@@ -2,7 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 
 const DEBOUNCE_MS = 300;
 

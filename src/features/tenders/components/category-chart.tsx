@@ -11,7 +11,7 @@ import {
   YAxis,
   type TooltipContentProps,
 } from "recharts";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import { formatNumber, formatPercent } from "@/lib/format";
 import type { TenderCategory } from "@/features/tenders/types";
 import type { CategoryCount } from "@/features/tenders/utils/pipeline";

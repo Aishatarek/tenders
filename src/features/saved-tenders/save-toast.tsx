@@ -2,7 +2,7 @@
 
 import { Bookmark, BookmarkMinus, X } from "lucide-react";
 import { useEffect } from "react";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 
 export interface SaveToastState {
   /** Changes on every action so repeated toggles restart the timer. */

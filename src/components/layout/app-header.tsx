@@ -3,7 +3,7 @@
 import { Landmark } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import { formatNumber } from "@/lib/format";
 import { useSavedCount } from "@/features/tenders/hooks/use-saved-count";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";

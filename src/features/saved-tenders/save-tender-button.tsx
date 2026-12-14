@@ -1,7 +1,7 @@
 "use client";
 
 import { Bookmark } from "lucide-react";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 
 interface SaveTenderButtonProps {
   tenderId: string;

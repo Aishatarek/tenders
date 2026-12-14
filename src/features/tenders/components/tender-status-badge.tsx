@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import type { TenderStatus } from "@/features/tenders/types";
 
 const STATUS_STYLES: Record<TenderStatus, string> = {

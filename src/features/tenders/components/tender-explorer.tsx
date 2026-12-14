@@ -4,7 +4,7 @@ import { RotateCcw, SearchX } from "lucide-react";
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { StateMessage } from "@/components/ui/state-message";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import { useSaveFeedback } from "@/features/saved-tenders";
 import { useSavedTenders } from "@/features/saved-tenders";
 import { useTenderQueryParams } from "@/features/tenders/hooks/use-tender-query-params";

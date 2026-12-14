@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { StateMessage } from "@/components/ui/state-message";
 import { buttonClasses } from "@/components/ui/button";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import { useSaveFeedback } from "@/features/saved-tenders";
 import { useSavedTenders } from "@/features/saved-tenders";
 import { useTenderQueryParams } from "@/features/tenders/hooks/use-tender-query-params";

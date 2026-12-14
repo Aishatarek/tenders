@@ -1,7 +1,7 @@
 // Public surface of the saved-tenders feature.
 export { SaveTenderButton } from "./save-tender-button";
 export { SaveToast, type SaveToastState } from "./save-toast";
-export { connectSavedTendersPersistence } from "./saved-tenders-persistence";
+export { savedTendersPersistence } from "./saved-tenders-persistence";
 export {
   savedTendersReducer,
   selectSavedHydrated,

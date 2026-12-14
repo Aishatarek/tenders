@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import { DEFAULT_LOCALE, LOCALE_DIRECTION } from "@/i18n/config";
 import { AppShell } from "@/components/layout/app-shell";
-import { Providers } from "@/app/providers";
+import { StoreProvider } from "@/store/store-provider";
 import "@/app/globals.css";
 
 // One family covers both Arabic and Latin glyphs, so the two languages
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  // Server HTML is always the default locale; <LocaleProvider> syncs
+  // Server HTML is always the default locale; the locale slice syncs
   // `lang` and `dir` with the user's saved choice after hydration.
   return (
     <html
@@ -34,9 +34,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${plexSansArabic.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        <Providers>
+        <StoreProvider>
           <AppShell>{children}</AppShell>
-        </Providers>
+        </StoreProvider>
       </body>
     </html>
   );

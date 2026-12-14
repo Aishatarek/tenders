@@ -1,7 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 
 export function TenderCardSkeleton() {
   return (

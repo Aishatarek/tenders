@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import { formatNumber } from "@/lib/format";
 import { getPageWindow } from "@/features/tenders/utils/paginate";
 

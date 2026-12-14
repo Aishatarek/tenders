@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import type { Tender } from "@/features/tenders/types";
 import { TenderCard } from "./tender-card";
 

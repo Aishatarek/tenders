@@ -1,7 +1,7 @@
 "use client";
 
 import { Banknote, Building2, CalendarClock, MapPin, type LucideIcon } from "lucide-react";
-import { useLocale } from "@/contexts/locale-context";
+import { useLocale } from "@/features/locale";
 import { formatCurrency, formatDate } from "@/lib/format";
 import type { Tender } from "@/features/tenders/types";
 import { SaveTenderButton } from "@/features/saved-tenders";
