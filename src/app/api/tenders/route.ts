@@ -1,5 +1,5 @@
 import { connection, NextResponse } from "next/server";
-import { getTenders } from "@/features/tenders/server";
+import { readTenders } from "@/features/tenders/server";
 import type {
   ApiErrorResponse,
   TendersResponse,
@@ -9,7 +9,7 @@ export async function GET() {
   await connection();
 
   try {
-    const tenders = await getTenders();
+    const tenders = await readTenders();
     return NextResponse.json<TendersResponse>({
       data: tenders,
       meta: { total: tenders.length },
