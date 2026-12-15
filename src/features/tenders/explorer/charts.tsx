@@ -23,7 +23,7 @@ function ChartCard({ id, title, subtitle, empty, children }: {
 }) {
   const { t } = useLocale();
   return (
-    <section aria-labelledby={id} className="h-full rounded-xl bg-white p-5 shadow-card">
+    <section aria-labelledby={id} className="h-full min-w-0 rounded-xl bg-white p-5 shadow-card">
       <h2 id={id} className="text-lg font-bold">
         {title}
       </h2>

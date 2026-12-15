@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getTranslator } from "@/i18n/server";
 import { AppSidebar } from "./app-sidebar";
 import { AppTopBar } from "./app-top-bar";
+import { MobileNav } from "./mobile-nav";
 
 export async function AppShell({ children }: { children: ReactNode }) {
   const { t } = await getTranslator();
@@ -20,10 +21,11 @@ export async function AppShell({ children }: { children: ReactNode }) {
         <main id="main-content" className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8">
           {children}
         </main>
-        <footer>
+        <footer className="pb-16 lg:pb-0">
           <p className="px-4 pb-6 text-xs text-muted sm:px-6 lg:px-8">{t("page.footerNote")}</p>
         </footer>
       </div>
+      <MobileNav />
     </div>
   );
 }

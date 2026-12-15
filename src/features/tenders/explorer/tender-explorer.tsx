@@ -45,7 +45,7 @@ export function TenderExplorer() {
       {ready ? (
         <>
           <Stats summary={ready.summary} />
-          <div className="grid items-stretch gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
             <CategoryChart counts={ready.categoryCounts} />
             <StatusChart counts={ready.statusCounts} />
           </div>
@@ -89,7 +89,7 @@ function DashboardSkeleton() {
           <Skeleton key={index} className="h-20 rounded-xl" />
         ))}
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Skeleton className="h-64 rounded-xl" />
         <Skeleton className="h-64 rounded-xl" />
       </div>
