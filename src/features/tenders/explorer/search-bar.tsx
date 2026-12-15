@@ -2,20 +2,19 @@
 
 import { Search, X } from "lucide-react";
 import { useId, type FormEvent } from "react";
-import { Button } from "@/components/ui/button";
 import { useLocale } from "@/features/locale";
+import { MAX_SEARCH_LENGTH } from "@/features/tenders/utils/query-params";
 import { useDebouncedSearch } from "@/hooks/use-debounced-search";
 
-interface TenderSearchInputProps {
-  /** The committed search term, as it appears in the URL. */
-  value: string;
-  onCommit: (value: string) => void;
+interface SearchBarProps {
+  search: string;
+  onSearch: (value: string) => void;
 }
 
-export function TenderSearchInput({ value, onCommit }: TenderSearchInputProps) {
+export function SearchBar({ search, onSearch }: SearchBarProps) {
   const { t } = useLocale();
   const id = useId();
-  const { draft, onChange, submit, clear } = useDebouncedSearch({ value, onCommit });
+  const { draft, onChange, submit, clear } = useDebouncedSearch({ value: search, onCommit: onSearch });
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -23,11 +22,11 @@ export function TenderSearchInput({ value, onCommit }: TenderSearchInputProps) {
   }
 
   return (
-    <form role="search" onSubmit={handleSubmit} className="flex gap-2">
+    <form role="search" onSubmit={handleSubmit}>
       <label htmlFor={id} className="sr-only">
         {t("filters.search.label")}
       </label>
-      <div className="relative min-w-0 flex-1">
+      <div className="relative">
         <Search
           aria-hidden="true"
           strokeWidth={1.75}
@@ -39,10 +38,11 @@ export function TenderSearchInput({ value, onCommit }: TenderSearchInputProps) {
           inputMode="search"
           enterKeyHint="search"
           autoComplete="off"
+          maxLength={MAX_SEARCH_LENGTH}
           value={draft}
           onChange={onChange}
           placeholder={t("filters.search.placeholder")}
-          className="block min-h-12 w-full rounded-xl border border-line bg-white ps-11 pe-11 text-base text-ink shadow-sm transition-colors placeholder:text-muted/70 hover:border-brand/50"
+          className="block min-h-12 w-full rounded-lg border border-line bg-white ps-11 pe-11 text-base text-ink shadow-sm transition-colors placeholder:text-muted/70 hover:border-brand/50"
         />
         {draft ? (
           <button
@@ -55,9 +55,6 @@ export function TenderSearchInput({ value, onCommit }: TenderSearchInputProps) {
           </button>
         ) : null}
       </div>
-      <Button type="submit" variant="primary" className="min-h-12 shrink-0 px-6">
-        {t("filters.search.submit")}
-      </Button>
     </form>
   );
 }

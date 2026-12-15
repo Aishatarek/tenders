@@ -15,23 +15,28 @@ import {
   parseOption,
   type TenderQuery,
 } from "@/features/tenders/utils/query-params";
+import { SearchBar } from "./search-bar";
 
-interface TenderFiltersProps {
+interface FiltersProps {
   query: TenderQuery;
   onChange: (patch: Partial<TenderQuery>, mode?: "push" | "replace") => void;
   onReset: () => void;
 }
 
-export function TenderFilters({ query, onChange, onReset }: TenderFiltersProps) {
+export function Filters({ query, onChange, onReset }: FiltersProps) {
   const { t } = useLocale();
 
   return (
-    <section aria-labelledby="filters-title" className="h-full rounded-2xl bg-white p-5 shadow-card">
+    <section aria-labelledby="filters-title" className="rounded-xl bg-white p-5 shadow-card">
       <h2 id="filters-title" className="text-lg font-bold">
         {t("filters.title")}
       </h2>
 
-      <div className="mt-4 grid gap-x-4 gap-y-4 sm:grid-cols-2">
+      <div className="mt-4">
+        <SearchBar search={query.search} onSearch={(search) => onChange({ search }, "replace")} />
+      </div>
+
+      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <SelectField
           icon={LayoutGrid}
           label={t("filters.category.label")}

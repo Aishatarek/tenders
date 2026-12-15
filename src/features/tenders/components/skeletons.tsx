@@ -3,9 +3,9 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocale } from "@/features/locale";
 
-export function TenderCardSkeleton() {
+function TenderCardSkeleton() {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-card">
+    <div className="rounded-xl bg-white p-4 shadow-card">
       <Skeleton className="h-6 w-20 rounded-full" />
       <Skeleton className="mt-3 h-24" />
       <Skeleton className="mt-4 h-5 w-5/6" />

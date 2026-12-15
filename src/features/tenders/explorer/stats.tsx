@@ -9,23 +9,22 @@ const CARDS: {
   key: keyof TenderSummary;
   label: "stats.total" | "stats.open" | "stats.closingSoon" | "stats.regions";
   icon: LucideIcon;
-  tone: string;
 }[] = [
-  { key: "total", label: "stats.total", icon: FileText, tone: "bg-indigo-100 text-indigo-700" },
-  { key: "open", label: "stats.open", icon: CircleCheck, tone: "bg-emerald-100 text-emerald-700" },
-  { key: "closingSoon", label: "stats.closingSoon", icon: Clock, tone: "bg-orange-100 text-orange-700" },
-  { key: "regions", label: "stats.regions", icon: MapPin, tone: "bg-violet-100 text-violet-700" },
+  { key: "total", label: "stats.total", icon: FileText },
+  { key: "open", label: "stats.open", icon: CircleCheck },
+  { key: "closingSoon", label: "stats.closingSoon", icon: Clock },
+  { key: "regions", label: "stats.regions", icon: MapPin },
 ];
 
-export function TenderStats({ summary }: { summary: TenderSummary }) {
+export function Stats({ summary }: { summary: TenderSummary }) {
   const { t, locale } = useLocale();
 
   return (
     <ul aria-label={t("stats.label")} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-      {CARDS.map(({ key, label, icon: Icon, tone }) => (
-        <li key={key} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-card">
-          <span className={`flex size-12 shrink-0 items-center justify-center rounded-full ${tone}`}>
-            <Icon aria-hidden="true" className="size-6" strokeWidth={1.75} />
+      {CARDS.map(({ key, label, icon: Icon }) => (
+        <li key={key} className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-card">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+            <Icon aria-hidden="true" className="size-5" strokeWidth={1.75} />
           </span>
           <div className="min-w-0">
             <p className="text-sm text-muted">{t(label)}</p>
