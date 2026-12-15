@@ -11,7 +11,7 @@ A bilingual (Arabic / English) web app for browsing government tenders, finding 
 - Arabic by default, English on demand. The whole layout mirrors in Arabic, and numbers, currency and dates follow the language.
 - Search, filters, sort and page live in the URL, so every view can be shared.
 - Loading, empty and error states, with Retry.
-- Pages are rendered on the server, so the tenders are in the HTML for crawlers. Includes `robots.txt`, `sitemap.xml`, canonical and Open Graph tags.
+- SEO basics: page title and description, `robots.txt`, `sitemap.xml`, canonical and Open Graph tags. The tender list itself is loaded in the browser, so it is not in the server HTML.
 - Works from 320 px phones (bottom navigation) to desktop (sidebar).
 
 ## Run
@@ -23,22 +23,22 @@ npm run dev        # http://localhost:3000
 
 Also: `npm run build && npm start`, `npm run lint`, `npm run typecheck`, `npm test`.
 
-Pages call `GET /api/tenders` on the same server. If you start the app on a port other than 3000, set `PORT` (or `API_ORIGIN`) so the server can reach its own API. On Vercel nothing is needed. Set `NEXT_PUBLIC_SITE_URL` to your real domain for the canonical URLs and the sitemap.
+The browser loads the tenders from `GET /api/tenders`. Set `NEXT_PUBLIC_SITE_URL` to your real domain (for example `https://your-app.vercel.app`) so `robots.txt`, `sitemap.xml` and the canonical URLs use it. Without it they fall back to the Vercel production domain, or are left out locally.
 
 ## Technology choices
 
 | Choice | Why |
 | --- | --- |
-| Next.js 16 (App Router) + strict TypeScript | Server rendering for SEO, a route handler for the mock API, and typed unions for categories, statuses and translation keys. |
+| Next.js 16 (App Router) + strict TypeScript | App Router layouts and metadata, a route handler for the mock API, and typed unions for categories, statuses and translation keys. |
 | Tailwind CSS 4 | Logical utilities (`ps`, `pe`, `start`, `end`) make right-to-left layouts mirror without extra rules. |
-| Redux Toolkit + RTK Query | One store: a slice for saved ids, and RTK Query for loading, retry and caching of the tenders request. The server seeds its cache, so the client does not refetch on load. |
+| Redux Toolkit + RTK Query | One store: a slice for saved ids, and RTK Query for loading, retry and caching of the tenders request. The page calls the API from the browser, so the loading, error and Retry states are real. |
 | Chart.js | Charts drawn on canvas after mount, loaded lazily so they do not slow the first render. |
 | Own `translate()` + JSON files | Two languages do not need an i18n library. The Arabic file is typed against the English one, so a missing key fails the build. |
 | Vitest | Fast unit tests for the filter, sort and pagination logic, URL parsing, saved-tenders storage and the hooks. |
 
 ## How it works
 
-- **Data.** `GET /api/tenders` reads `data/tenders.json` (cached for a few minutes) and returns `{ data, meta }`, or a `500` with an error body. Pages fetch from that API on the server and render the tenders into the HTML. If the API fails, the error screen with Retry is shown.
+- **Data.** `GET /api/tenders` reads `data/tenders.json` (cached for a few minutes) and returns `{ data, meta }`, or a `500` with an error body. The page fetches it with RTK Query: a skeleton while loading, an error screen with Retry if it fails, and the result cached in the store.
 - **One pipeline.** `processTenders()` does filter, sort and pagination in one place. The list, pagination, summary and charts all read its result, so they cannot disagree. Charts count the filtered set before pagination.
 - **State.** The URL holds search, filters, sort and page. Redux holds the saved ids, mirrored to `localStorage` and validated when read back.
 - **Language.** Stored in a cookie and applied by `proxy.ts`, so the first response is already in the right language. `lang` and `dir` follow it.

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ExplorerSkeleton, TenderExplorer, TendersSeed } from "@/features/tenders";
-import { getTenders } from "@/features/tenders/server";
+import { ExplorerSkeleton, TenderExplorer } from "@/features/tenders";
 import { getTranslator } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,28 +12,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function TendersPage({ searchParams }: PageProps<"/[locale]/tenders">) {
+export default async function TendersPage() {
   const { t } = await getTranslator();
   return (
     <div className="space-y-6">
       <h1 className="sr-only">{t("page.title")}</h1>
       <Suspense fallback={<ExplorerSkeleton />}>
-        <ServerRenderedExplorer searchParams={searchParams} />
+        <TenderExplorer />
       </Suspense>
     </div>
-  );
-}
-
-async function ServerRenderedExplorer({
-  searchParams,
-}: {
-  searchParams: PageProps<"/[locale]/tenders">["searchParams"];
-}) {
-  await searchParams;
-  const tenders = await getTenders();
-  return (
-    <TendersSeed tenders={tenders}>
-      <TenderExplorer />
-    </TendersSeed>
   );
 }

@@ -22,7 +22,7 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const { t, locale } = await getTranslator();
   return {
-    metadataBase: new URL(SITE_URL),
+    metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
     title: { default: t("meta.title"), template: `%s | ${t("meta.title")}` },
     description: t("meta.description"),
     openGraph: {
