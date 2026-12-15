@@ -1,28 +1,23 @@
 @import "tailwindcss";
 
-/*
- * Design tokens: a soft lavender canvas, white rounded cards with gentle
- * shadows, and one violet brand colour. Status and category colours are
- * defined next to the components that use them.
- */
 @theme inline {
   --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #f3f1fe;
-  --color-brand: #4a2fbd;
-  --color-brand-dark: #35208f;
-  --color-brand-soft: #ebe7ff;
-  --color-ink: #1a1740;
-  --color-muted: #5d5a7e;
-  --color-line: #e2def6;
+  --color-canvas: #f5f6f8;
+  --color-brand: #27437a;
+  --color-brand-dark: #1b3057;
+  --color-brand-soft: #eaeff7;
+  --color-ink: #181c26;
+  --color-muted: #5b6372;
+  --color-line: #e2e5eb;
 
-  --shadow-card: 0 2px 14px rgb(74 47 189 / 0.07);
-  --shadow-lift: 0 8px 28px rgb(74 47 189 / 0.14);
+  --shadow-card: 0 0 0 1px rgb(20 28 45 / 0.06), 0 1px 2px rgb(20 28 45 / 0.04);
+  --shadow-lift: 0 0 0 1px rgb(20 28 45 / 0.08), 0 6px 16px rgb(20 28 45 / 0.08);
 }
 
 @layer base {
   body {
-    background: linear-gradient(180deg, #efecfd 0%, #f7f6ff 45%, #f3f1fe 100%) fixed;
+    background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
   }
@@ -34,5 +29,9 @@
 
   ::selection {
     background: var(--color-brand-soft);
+  }
+
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
   }
 }

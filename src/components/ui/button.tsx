@@ -14,9 +14,8 @@ interface ButtonProps extends ComponentProps<"button"> {
   variant?: Variant;
 }
 
-/** Shared by `<Button>` and link-styled buttons. 44px min height = comfortable touch target. */
 export function buttonClasses(variant: Variant = "secondary", className = ""): string {
-  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`;
+  return `inline-flex min-h-11 items-center justify-center gap-2 rounded-lg text-sm font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`;
 }
 
 export function Button({

@@ -27,7 +27,7 @@ export function SelectField({
         />
         <select
           id={id}
-          className="block min-h-11 w-full appearance-none rounded-xl border border-line bg-white ps-10 pe-9 text-sm text-ink transition-colors hover:border-brand/50"
+          className="block min-h-11 w-full appearance-none rounded-lg border border-line bg-white ps-10 pe-9 text-sm text-ink transition-colors hover:border-brand/50"
           {...props}
         >
           {children}
