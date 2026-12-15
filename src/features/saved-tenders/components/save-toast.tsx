@@ -5,7 +5,6 @@ import { useEffect } from "react";
 import { useLocale } from "@/features/locale";
 
 export interface SaveToastState {
-  /** Changes on every action so repeated toggles restart the timer. */
   key: number;
   tenderId: string;
   saved: boolean;
@@ -31,7 +30,7 @@ export function SaveToast({ toast, onDismiss }: SaveToastProps) {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
       {toast ? (
-        <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-xl bg-ink py-1 ps-4 pe-1 text-sm text-white shadow-lift">
+        <div className="pointer-events-auto flex max-w-full items-center gap-3 rounded-lg bg-ink py-1 ps-4 pe-1 text-sm text-white shadow-lift">
           {toast.saved ? (
             <Heart aria-hidden="true" className="size-4 shrink-0 fill-current text-brand-soft" />
           ) : (
