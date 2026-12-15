@@ -10,23 +10,12 @@ import {
 import { paginate, type Page } from "@/lib/pagination";
 import type { SortOrder, TenderQuery } from "./query-params";
 
-/*
- * The tenders data pipeline: filter -> sort -> (category stats) -> paginate.
- * Everything the page shows (list, pagination, chart) derives from
- * `processTenders`, so the views can never disagree.
- */
-
 // ---------------------------------------------------------------- search text
 
 const ARABIC_MARKS = /[ً-ٰٟـ]/g; // tashkeel, dagger alef, tatweel
 const ARABIC_INDIC_DIGITS = /[٠-٩]/g;
 const WHITESPACE = /\s+/g;
 
-/**
- * Canonical form used on both sides of a search comparison: case-folded,
- * whitespace-collapsed, and with common Arabic spelling variants unified
- * (alef forms, yaa/alef maqsura, taa marbuta, diacritics, Arabic-Indic digits).
- */
 export function normalizeSearchText(text: string): string {
   return text
     .normalize("NFKC")
@@ -52,11 +41,6 @@ export interface FilterContext {
   savedIds: ReadonlySet<string>;
 }
 
-/**
- * Applies search, category, status, region and saved-only filters.
- * Search looks at the title in the active language only; every
- * whitespace-separated term must appear in it.
- */
 export function filterTenders(
   tenders: readonly Tender[],
   query: TenderQuery,
@@ -80,10 +64,6 @@ export function filterTenders(
 
 // ---------------------------------------------------------------------- sort
 
-/**
- * Returns a new array sorted by deadline. Tenders with a missing or invalid
- * deadline always go last, and ties fall back to the id for a stable order.
- */
 export function sortTendersByDeadline(
   tenders: readonly Tender[],
   order: SortOrder,
@@ -109,7 +89,6 @@ export interface CategoryCount {
   count: number;
 }
 
-/** Counts tenders per category, in a stable order that includes empty categories. */
 export function countByCategory(tenders: readonly Tender[]): CategoryCount[] {
   const counts = new Map<TenderCategory, number>(
     TENDER_CATEGORIES.map((category) => [category, 0]),
@@ -128,7 +107,6 @@ export interface StatusCount {
   count: number;
 }
 
-/** Counts tenders per status, in a stable order that includes empty statuses. */
 export function countByStatus(tenders: readonly Tender[]): StatusCount[] {
   return TENDER_STATUSES.map((status) => ({
     status,
@@ -142,7 +120,6 @@ export interface TenderSummary {
   total: number;
   open: number;
   closingSoon: number;
-  /** Distinct regions among the tenders. */
   regions: number;
 }
 
@@ -158,15 +135,10 @@ export function summarizeTenders(tenders: readonly Tender[]): TenderSummary {
 // ------------------------------------------------------------------ pipeline
 
 export interface ProcessedTenders {
-  /** Everything matching the query, sorted, before pagination. */
   filtered: Tender[];
-  /** The visible slice. */
   page: Page<Tender>;
-  /** Category counts over `filtered` (not just the visible page). */
   categoryCounts: CategoryCount[];
-  /** Status counts over `filtered`. */
   statusCounts: StatusCount[];
-  /** Headline numbers over `filtered`. */
   summary: TenderSummary;
 }
 

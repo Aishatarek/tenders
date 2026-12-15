@@ -12,12 +12,6 @@ import {
 
 type NavigationMode = "push" | "replace";
 
-/**
- * The URL is the single source of truth for search, filters, sort and page.
- * `update` merges a patch into the *current* URL (read at call time, so
- * debounced callers never act on stale state) and resets to page 1 unless
- * the patch itself changes the page.
- */
 export function useTenderQueryParams() {
   const router = useRouter();
   const pathname = usePathname();

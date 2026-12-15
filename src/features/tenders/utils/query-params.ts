@@ -17,7 +17,6 @@ export interface TenderQuery {
   region: TenderRegion | null;
   sort: SortOrder;
   savedOnly: boolean;
-  /** 1-based page number; clamped to the real range by `paginate`. */
   page: number;
 }
 
@@ -31,7 +30,15 @@ export const DEFAULT_TENDER_QUERY: TenderQuery = {
   page: 1,
 };
 
-/** The subset of `URLSearchParams` we read, so Next's read-only variant fits. */
+export const MAX_SEARCH_LENGTH = 100;
+
+const UNSAFE_SEARCH_CHARS = /[\p{Cc}\p{Cf}<>]/gu;
+
+export function cleanSearchText(raw: string): string {
+  const cleaned = raw.replace(/\s+/g, " ").replace(UNSAFE_SEARCH_CHARS, "").trim();
+  return Array.from(cleaned).slice(0, MAX_SEARCH_LENGTH).join("").trim();
+}
+
 type ParamsReader = Pick<URLSearchParams, "get">;
 
 export function parseOption<T extends string>(
@@ -47,10 +54,9 @@ function parsePage(value: string | null): number {
   return Number.isSafeInteger(page) && page >= 1 ? page : 1;
 }
 
-/** Reads a query from URL params; unknown or malformed values fall back to defaults. */
 export function parseTenderQuery(params: ParamsReader): TenderQuery {
   return {
-    search: (params.get("q") ?? "").trim(),
+    search: cleanSearchText(params.get("q") ?? ""),
     category: parseOption(TENDER_CATEGORIES, params.get("category")),
     status: parseOption(TENDER_STATUSES, params.get("status")),
     region: parseOption(TENDER_REGIONS, params.get("region")),
@@ -62,10 +68,9 @@ export function parseTenderQuery(params: ParamsReader): TenderQuery {
   };
 }
 
-/** Serialises a query, omitting defaults so URLs stay short and canonical. */
 export function serializeTenderQuery(query: TenderQuery): string {
   const params = new URLSearchParams();
-  const search = query.search.trim();
+  const search = cleanSearchText(query.search);
   if (search) params.set("q", search);
   if (query.category) params.set("category", query.category);
   if (query.status) params.set("status", query.status);
@@ -76,10 +81,6 @@ export function serializeTenderQuery(query: TenderQuery): string {
   return params.toString();
 }
 
-/**
- * Applies a change to a query. Any change other than to `page` itself
- * sends the user back to the first page.
- */
 export function applyQueryPatch(
   query: TenderQuery,
   patch: Partial<TenderQuery>,

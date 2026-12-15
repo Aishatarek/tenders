@@ -38,12 +38,9 @@ export interface Tender {
   category: TenderCategory;
   region: TenderRegion;
   status: TenderStatus;
-  /** ISO date (YYYY-MM-DD). */
   publishedAt: string;
-  /** ISO date (YYYY-MM-DD). */
   deadline: string;
   estimatedValue: number;
-  /** ISO 4217 currency code. */
   currency: string;
   description: LocalizedText;
 }
