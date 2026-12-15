@@ -5,17 +5,14 @@ export interface Page<T> extends PageInfo {
 }
 
 export interface PageInfo {
-  /** The page actually shown, after clamping to the valid range. */
   page: number;
   pageSize: number;
   totalItems: number;
   totalPages: number;
-  /** 1-based position of the first / last item on this page (0 when empty). */
   firstItem: number;
   lastItem: number;
 }
 
-/** Pure paging maths: clamps the requested page and works out the item range. */
 export function getPageInfo(
   totalItems: number,
   requestedPage: number,
@@ -49,10 +46,6 @@ export function paginate<T>(
 
 export type PageWindowItem = number | "start-ellipsis" | "end-ellipsis";
 
-/**
- * Page numbers to render: always the first and last page, the current page
- * and its neighbours, with ellipses covering the gaps.
- */
 export function getPageWindow(current: number, total: number): PageWindowItem[] {
   if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
 

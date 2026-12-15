@@ -1,9 +1,5 @@
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-/**
- * Parses a calendar date (YYYY-MM-DD) to a UTC timestamp.
- * Returns `null` for anything that is not a real calendar date.
- */
 export function parseIsoDate(value: unknown): number | null {
   if (typeof value !== "string") return null;
   const match = ISO_DATE.exec(value);

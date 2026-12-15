@@ -1,7 +1,6 @@
 import { INTL_LOCALE, type Locale } from "@/i18n/config";
 import { parseIsoDate } from "@/lib/dates";
 
-/** Shown wherever a value is missing or cannot be formatted. */
 export const EMPTY_VALUE = "—";
 
 const numberFormats = new Map<Locale, Intl.NumberFormat>();
@@ -56,7 +55,6 @@ export function formatCurrency(
   }
 }
 
-/** Formats an ISO calendar date (YYYY-MM-DD) without any time-zone shift. */
 export function formatDate(value: string | null | undefined, locale: Locale): string {
   const timestamp = parseIsoDate(value);
   if (timestamp === null) return EMPTY_VALUE;

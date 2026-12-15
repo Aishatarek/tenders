@@ -5,18 +5,11 @@ import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "reac
 const DEFAULT_DELAY_MS = 300;
 
 interface UseDebouncedSearchOptions {
-  /** The committed term, as held by the owner (URL, store, ...). */
   value: string;
   onCommit: (value: string) => void;
   delay?: number;
 }
 
-/**
- * A search box that stays instant while typing: it keeps a local draft and
- * commits the trimmed term after `delay` ms of silence, or immediately on
- * `submit` / `clear`. Outside changes to `value` (reset button, back/forward)
- * replace the draft unless the user is mid-keystroke.
- */
 export function useDebouncedSearch({
   value,
   onCommit,
