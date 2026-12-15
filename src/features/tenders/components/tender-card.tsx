@@ -18,6 +18,7 @@ interface TenderCardProps {
 export function TenderCard({ tender, saved, onToggleSaved }: TenderCardProps) {
   const { t, locale } = useLocale();
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const viewButton = useRef<HTMLButtonElement>(null);
   const urgent = tender.status === "closing_soon";
   const theme = CATEGORY_THEME[tender.category];
   const CategoryIcon = theme.icon;
@@ -75,6 +76,7 @@ export function TenderCard({ tender, saved, onToggleSaved }: TenderCardProps) {
           </span>
         </p>
         <button
+          ref={viewButton}
           type="button"
           onClick={() => setDetailsOpen(true)}
           aria-label={t("tender.viewAria", { id: tender.id })}
@@ -90,7 +92,10 @@ export function TenderCard({ tender, saved, onToggleSaved }: TenderCardProps) {
           tender={tender}
           saved={saved}
           onToggleSaved={onToggleSaved}
-          onClose={() => setDetailsOpen(false)}
+          onClose={() => {
+            setDetailsOpen(false);
+            viewButton.current?.focus();
+          }}
         />
       ) : null}
     </article>

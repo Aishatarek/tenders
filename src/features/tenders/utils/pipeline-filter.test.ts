@@ -63,7 +63,7 @@ describe("filterTenders", () => {
   });
 
   it("keeps only saved tenders when asked", () => {
-    const saved = { ...context, savedIds: new Set(["C"]) };
-    expect(ids(filterTenders(tenders, query({ savedOnly: true }), saved))).toEqual(["C"]);
+    const saved = { ...context, savedIds: new Set(["C"]), onlySaved: true };
+    expect(ids(filterTenders(tenders, DEFAULT_TENDER_QUERY, saved))).toEqual(["C"]);
   });
 });

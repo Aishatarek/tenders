@@ -18,20 +18,19 @@ describe("parseTenderQuery", () => {
 
   it("reads every supported parameter", () => {
     expect(
-      parse("q=school&category=construction&status=open&region=makkah&sort=deadline_desc&saved=1&page=3"),
+      parse("q=school&category=construction&status=open&region=makkah&sort=deadline_desc&page=3"),
     ).toEqual({
       search: "school",
       category: "construction",
       status: "open",
       region: "makkah",
       sort: "deadline_desc",
-      savedOnly: true,
       page: 3,
     });
   });
 
   it("falls back to defaults for unknown or malformed values", () => {
-    const query = parse("category=nope&status=x&region=y&sort=z&saved=yes&page=-2");
+    const query = parse("category=nope&status=x&region=y&sort=z&page=-2");
     expect(query).toEqual(DEFAULT_TENDER_QUERY);
     expect(parse("page=abc").page).toBe(1);
     expect(parse("page=1.5").page).toBe(1);
@@ -65,7 +64,6 @@ describe("serializeTenderQuery", () => {
       status: "closed" as const,
       region: "asir" as const,
       sort: "deadline_desc" as const,
-      savedOnly: true,
       page: 2,
     };
     expect(parse(serializeTenderQuery(query))).toEqual(query);
@@ -91,6 +89,12 @@ describe("hasActiveFilters", () => {
 
   it("is true when anything filters the list", () => {
     expect(hasActiveFilters({ ...DEFAULT_TENDER_QUERY, search: "a" })).toBe(true);
-    expect(hasActiveFilters({ ...DEFAULT_TENDER_QUERY, savedOnly: true })).toBe(true);
+    expect(hasActiveFilters({ ...DEFAULT_TENDER_QUERY, region: "asir" })).toBe(true);
+  });
+});
+
+describe("removed parameters", () => {
+  it("ignores ?saved=1 because saved tenders have their own page", () => {
+    expect(parse("saved=1")).toEqual(DEFAULT_TENDER_QUERY);
   });
 });

@@ -115,7 +115,6 @@
     "empty": {
       "title": "No tenders match your criteria",
       "description": "Try a different search term, or remove some filters to see more results.",
-      "noSaved": "You have not saved any tenders yet. Use the heart on a tender to shortlist it.",
       "reset": "Reset filters"
     },
     "error": {

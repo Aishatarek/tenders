@@ -41,7 +41,6 @@ export function useTenderQueryParams() {
         category: null,
         status: null,
         region: null,
-        savedOnly: false,
       }),
     [update],
   );

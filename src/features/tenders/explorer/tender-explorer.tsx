@@ -10,7 +10,6 @@ import { useSavedTenders } from "@/features/saved-tenders";
 import { TenderListSkeleton } from "@/features/tenders/components/skeletons";
 import { TenderResults } from "@/features/tenders/components/tender-results";
 import { useGetTendersQuery } from "@/features/tenders/data/api";
-import { useSavedCount } from "@/features/tenders/hooks/use-saved-count";
 import { useTenderQueryParams } from "@/features/tenders/hooks/use-tender-query-params";
 import { processTenders } from "@/features/tenders/utils/pipeline";
 import { usePagination } from "@/hooks/use-pagination";
@@ -22,11 +21,9 @@ export function TenderExplorer() {
   const { t, locale } = useLocale();
   const { query, update, reset } = useTenderQueryParams();
   const { data: tenders, isLoading: tendersLoading, isError } = useGetTendersQuery();
-  const { savedIds, hydrated } = useSavedTenders();
-  const savedCount = useSavedCount();
+  const { savedIds } = useSavedTenders();
 
-  // A `?saved=1` link must wait for saved ids to be restored from storage.
-  const isLoading = tendersLoading || (query.savedOnly && !hydrated);
+  const isLoading = tendersLoading;
 
   // One pipeline feeds the list, pagination, stats and charts, so they always agree.
   const processed = useMemo(
@@ -66,9 +63,7 @@ export function TenderExplorer() {
           <StateMessage
             icon={SearchX}
             title={t("states.empty.title")}
-            description={t(
-              query.savedOnly && savedCount === 0 ? "states.empty.noSaved" : "states.empty.description",
-            )}
+            description={t("states.empty.description")}
           >
             <Button variant="primary" onClick={reset}>
               <RotateCcw aria-hidden="true" className="size-4" strokeWidth={1.75} />

@@ -39,12 +39,13 @@ function tokenizeSearch(text: string): string[] {
 export interface FilterContext {
   locale: Locale;
   savedIds: ReadonlySet<string>;
+  onlySaved?: boolean;
 }
 
 export function filterTenders(
   tenders: readonly Tender[],
   query: TenderQuery,
-  { locale, savedIds }: FilterContext,
+  { locale, savedIds, onlySaved = false }: FilterContext,
 ): Tender[] {
   const terms = tokenizeSearch(query.search);
 
@@ -52,7 +53,7 @@ export function filterTenders(
     if (query.category && tender.category !== query.category) return false;
     if (query.status && tender.status !== query.status) return false;
     if (query.region && tender.region !== query.region) return false;
-    if (query.savedOnly && !savedIds.has(tender.id)) return false;
+    if (onlySaved && !savedIds.has(tender.id)) return false;
 
     if (terms.length > 0) {
       const title = normalizeSearchText(tender.title[locale]);

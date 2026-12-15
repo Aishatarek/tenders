@@ -16,7 +16,6 @@ export interface TenderQuery {
   status: TenderStatus | null;
   region: TenderRegion | null;
   sort: SortOrder;
-  savedOnly: boolean;
   page: number;
 }
 
@@ -26,7 +25,6 @@ export const DEFAULT_TENDER_QUERY: TenderQuery = {
   status: null,
   region: null,
   sort: "deadline_asc",
-  savedOnly: false,
   page: 1,
 };
 
@@ -63,7 +61,6 @@ export function parseTenderQuery(params: ParamsReader): TenderQuery {
     sort:
       parseOption(SORT_ORDERS, params.get("sort")) ??
       DEFAULT_TENDER_QUERY.sort,
-    savedOnly: params.get("saved") === "1",
     page: parsePage(params.get("page")),
   };
 }
@@ -76,7 +73,6 @@ export function serializeTenderQuery(query: TenderQuery): string {
   if (query.status) params.set("status", query.status);
   if (query.region) params.set("region", query.region);
   if (query.sort !== DEFAULT_TENDER_QUERY.sort) params.set("sort", query.sort);
-  if (query.savedOnly) params.set("saved", "1");
   if (query.page > 1) params.set("page", String(query.page));
   return params.toString();
 }
@@ -93,7 +89,6 @@ export function hasActiveFilters(query: TenderQuery): boolean {
     query.search !== "" ||
     query.category !== null ||
     query.status !== null ||
-    query.region !== null ||
-    query.savedOnly
+    query.region !== null
   );
 }

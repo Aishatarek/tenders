@@ -24,7 +24,7 @@ export function SavedTendersView() {
   const processed = useMemo(
     () =>
       tenders
-        ? processTenders(tenders, { ...DEFAULT_TENDER_QUERY, savedOnly: true, page: query.page }, { locale, savedIds })
+        ? processTenders(tenders, { ...DEFAULT_TENDER_QUERY, page: query.page }, { locale, savedIds, onlySaved: true })
         : null,
     [tenders, query.page, locale, savedIds],
   );
