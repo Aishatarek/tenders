@@ -15,22 +15,18 @@
   "language": {
     "label": "Language",
     "ar": "العربية",
-    "en": "English",
-    "switchTo": "Switch language to {language}"
+    "en": "English"
   },
   "page": {
     "title": "Discover government tenders easily",
-    "subtitle": "Search, filter and shortlist public tenders across the Kingdom, all in one place.",
     "footerNote": "All tender data is fictional and provided for demonstration only."
   },
   "filters": {
-    "title": "Filters",
+    "title": "Search and filters",
     "search": {
       "label": "Search tenders",
       "placeholder": "Search by tender title",
-      "clear": "Clear search",
-      "submit": "Search",
-      "title": "Search"
+      "clear": "Clear search"
     },
     "category": {
       "label": "Category",
@@ -151,5 +147,14 @@
   "details": {
     "view": "View details",
     "close": "Close"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has moved.",
+    "back": "Back to tenders"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "We couldn't show this page. Try again, and if it keeps happening come back in a few minutes."
   }
 }

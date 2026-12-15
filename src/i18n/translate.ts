@@ -4,7 +4,6 @@ import { INTL_LOCALE, type Locale } from "@/i18n/config";
 
 export type Dictionary = typeof en;
 
-/** Dot-separated paths to every string leaf in the dictionary. */
 type LeafPaths<T, Prefix extends string = ""> = {
   [K in keyof T & string]: T[K] extends string
     ? `${Prefix}${K}`

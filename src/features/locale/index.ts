@@ -1,4 +1,3 @@
-// Public surface of the locale feature.
-export { useLocale } from "./hooks/use-locale";
-export { localePersistence } from "./services/locale-persistence";
-export { localeReducer } from "./store/locale-slice";
+// Public surface of the locale feature (Client Components; Server Components use `@/i18n/server`).
+export { LocaleProvider, useLocale } from "./components/locale-provider";
+export { useChangeLocale } from "./hooks/use-change-locale";
