@@ -7,28 +7,24 @@ import {
   type SavedTendersState,
 } from "./saved-tenders-slice";
 
-const initial: SavedTendersState = { ids: [], hydrated: false };
+const empty: SavedTendersState = { ids: [], hydrated: false };
 
-describe("savedTenders slice", () => {
-  it("starts empty and not hydrated", () => {
-    expect(savedTendersReducer(undefined, { type: "@@init" })).toEqual(initial);
+describe("savedTendersReducer", () => {
+  it("saves a tender once", () => {
+    let state = savedTendersReducer(empty, saveTender("A"));
+    state = savedTendersReducer(state, saveTender("A"));
+    expect(state.ids).toEqual(["A"]);
   });
 
-  it("saves an id once", () => {
-    let state = savedTendersReducer(initial, saveTender("a"));
-    state = savedTendersReducer(state, saveTender("a"));
-    expect(state.ids).toEqual(["a"]);
+  it("removes a saved tender and ignores unknown ids", () => {
+    let state = savedTendersReducer({ ids: ["A", "B"], hydrated: true }, unsaveTender("A"));
+    expect(state.ids).toEqual(["B"]);
+    state = savedTendersReducer(state, unsaveTender("Z"));
+    expect(state.ids).toEqual(["B"]);
   });
 
-  it("unsaves an id and ignores unknown ids", () => {
-    let state = savedTendersReducer({ ids: ["a", "b"], hydrated: true }, unsaveTender("a"));
-    expect(state.ids).toEqual(["b"]);
-    state = savedTendersReducer(state, unsaveTender("zzz"));
-    expect(state.ids).toEqual(["b"]);
-  });
-
-  it("restores de-duplicated ids and marks the slice hydrated", () => {
-    const state = savedTendersReducer(initial, savedTendersRestored(["a", "b", "a"]));
-    expect(state).toEqual({ ids: ["a", "b"], hydrated: true });
+  it("restores ids without duplicates and marks the state as hydrated", () => {
+    const state = savedTendersReducer(empty, savedTendersRestored(["A", "B", "A"]));
+    expect(state).toEqual({ ids: ["A", "B"], hydrated: true });
   });
 });

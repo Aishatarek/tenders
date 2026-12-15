@@ -2,30 +2,40 @@ import { describe, expect, it } from "vitest";
 import { sortTendersByDeadline } from "./pipeline";
 import { makeTender } from "./test-fixtures";
 
-const tenders = [
-  makeTender({ id: "late", deadline: "2026-12-01" }),
-  makeTender({ id: "bad", deadline: "not-a-date" }),
-  makeTender({ id: "soon", deadline: "2026-02-10" }),
-  makeTender({ id: "tie-b", deadline: "2026-05-05" }),
-  makeTender({ id: "tie-a", deadline: "2026-05-05" }),
-  makeTender({ id: "empty", deadline: "" }),
-];
-
-const order = (dir: "deadline_asc" | "deadline_desc") =>
-  sortTendersByDeadline(tenders, dir).map((t) => t.id);
+const ids = (list: readonly { id: string }[]) => list.map((tender) => tender.id);
 
 describe("sortTendersByDeadline", () => {
-  it("sorts soonest first, breaking ties by id and putting invalid dates last", () => {
-    expect(order("deadline_asc")).toEqual(["soon", "tie-a", "tie-b", "late", "bad", "empty"]);
+  const tenders = [
+    makeTender({ id: "B", deadline: "2026-03-01" }),
+    makeTender({ id: "A", deadline: "2026-01-01" }),
+    makeTender({ id: "C", deadline: "2026-02-01" }),
+  ];
+
+  it("sorts the nearest deadline first", () => {
+    expect(ids(sortTendersByDeadline(tenders, "deadline_asc"))).toEqual(["A", "C", "B"]);
   });
 
-  it("sorts latest first and still puts invalid dates last", () => {
-    expect(order("deadline_desc")).toEqual(["late", "tie-a", "tie-b", "soon", "bad", "empty"]);
+  it("sorts the furthest deadline first", () => {
+    expect(ids(sortTendersByDeadline(tenders, "deadline_desc"))).toEqual(["B", "C", "A"]);
   });
 
-  it("does not mutate its input", () => {
-    const before = tenders.map((t) => t.id);
-    sortTendersByDeadline(tenders, "deadline_desc");
-    expect(tenders.map((t) => t.id)).toEqual(before);
+  it("breaks ties by id so the order is stable", () => {
+    const same = [
+      makeTender({ id: "2", deadline: "2026-01-01" }),
+      makeTender({ id: "1", deadline: "2026-01-01" }),
+    ];
+    expect(ids(sortTendersByDeadline(same, "deadline_asc"))).toEqual(["1", "2"]);
+  });
+
+  it("puts invalid dates last in either direction", () => {
+    const withBad = [...tenders, makeTender({ id: "X", deadline: "not-a-date" })];
+    expect(ids(sortTendersByDeadline(withBad, "deadline_asc")).at(-1)).toBe("X");
+    expect(ids(sortTendersByDeadline(withBad, "deadline_desc")).at(-1)).toBe("X");
+  });
+
+  it("does not change the input array", () => {
+    const copy = [...tenders];
+    sortTendersByDeadline(tenders, "deadline_asc");
+    expect(tenders).toEqual(copy);
   });
 });

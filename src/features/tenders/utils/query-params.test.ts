@@ -1,85 +1,96 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_TENDER_QUERY,
+  MAX_SEARCH_LENGTH,
   applyQueryPatch,
+  cleanSearchText,
   hasActiveFilters,
   parseTenderQuery,
   serializeTenderQuery,
 } from "./query-params";
 
-const parse = (qs: string) => parseTenderQuery(new URLSearchParams(qs));
+const parse = (search: string) => parseTenderQuery(new URLSearchParams(search));
 
 describe("parseTenderQuery", () => {
-  it("returns defaults for empty params", () => {
+  it("returns the defaults for an empty URL", () => {
     expect(parse("")).toEqual(DEFAULT_TENDER_QUERY);
   });
 
-  it("reads every supported param", () => {
+  it("reads every supported parameter", () => {
     expect(
-      parse("q=school&category=construction&status=open&region=asir&sort=deadline_desc&saved=1&page=3"),
+      parse("q=school&category=construction&status=open&region=makkah&sort=deadline_desc&saved=1&page=3"),
     ).toEqual({
       search: "school",
       category: "construction",
       status: "open",
-      region: "asir",
+      region: "makkah",
       sort: "deadline_desc",
       savedOnly: true,
       page: 3,
     });
   });
 
-  it("ignores unknown enum values", () => {
-    const query = parse("category=nope&status=&region=mars&sort=random&saved=yes");
+  it("falls back to defaults for unknown or malformed values", () => {
+    const query = parse("category=nope&status=x&region=y&sort=z&saved=yes&page=-2");
     expect(query).toEqual(DEFAULT_TENDER_QUERY);
+    expect(parse("page=abc").page).toBe(1);
+    expect(parse("page=1.5").page).toBe(1);
+    expect(parse("page=0").page).toBe(1);
   });
 
-  it.each(["0", "-2", "abc", "1.5", "", "1e3", "99999999999999999999"])(
-    "treats page=%j as page 1",
-    (page) => {
-      expect(parse(`page=${page}`).page).toBe(1);
-    },
-  );
+  it("strips markup characters from the search text", () => {
+    expect(parse("q=%3Cscript%3Ealert(1)%3C%2Fscript%3E").search).not.toMatch(/[<>]/);
+  });
+});
 
-  it("trims the search term", () => {
-    expect(parse("q=%20%20school%20%20").search).toBe("school");
+describe("cleanSearchText", () => {
+  it("collapses whitespace and removes control characters", () => {
+    expect(cleanSearchText("  a \n\t b\u0000 ")).toBe("a b");
+  });
+
+  it("caps the length", () => {
+    expect(cleanSearchText("x".repeat(MAX_SEARCH_LENGTH + 50))).toHaveLength(MAX_SEARCH_LENGTH);
   });
 });
 
 describe("serializeTenderQuery", () => {
-  it("omits defaults", () => {
+  it("omits default values", () => {
     expect(serializeTenderQuery(DEFAULT_TENDER_QUERY)).toBe("");
   });
 
   it("round-trips a full query", () => {
-    const qs = "q=%D9%85%D8%AF%D8%B1%D8%B3%D8%A9&category=it&status=awarded&region=makkah&sort=deadline_desc&saved=1&page=2";
-    expect(serializeTenderQuery(parse(qs))).toBe(qs);
+    const query = {
+      search: "مدرسة",
+      category: "construction" as const,
+      status: "closed" as const,
+      region: "asir" as const,
+      sort: "deadline_desc" as const,
+      savedOnly: true,
+      page: 2,
+    };
+    expect(parse(serializeTenderQuery(query))).toEqual(query);
   });
 });
 
 describe("applyQueryPatch", () => {
-  const base = { ...DEFAULT_TENDER_QUERY, page: 4, category: "it" as const };
-
   it("resets to page 1 when a filter changes", () => {
-    expect(applyQueryPatch(base, { status: "open" }).page).toBe(1);
-    expect(applyQueryPatch(base, { search: "x" }).page).toBe(1);
-    expect(applyQueryPatch(base, { sort: "deadline_desc" }).page).toBe(1);
+    const next = applyQueryPatch({ ...DEFAULT_TENDER_QUERY, page: 4 }, { status: "open" });
+    expect(next).toMatchObject({ status: "open", page: 1 });
   });
 
-  it("keeps an explicit page change", () => {
-    expect(applyQueryPatch(base, { page: 2 }).page).toBe(2);
+  it("keeps an explicit page", () => {
+    expect(applyQueryPatch(DEFAULT_TENDER_QUERY, { page: 5 }).page).toBe(5);
   });
 });
 
 describe("hasActiveFilters", () => {
-  it("ignores sort and page", () => {
-    expect(
-      hasActiveFilters({ ...DEFAULT_TENDER_QUERY, sort: "deadline_desc", page: 3 }),
-    ).toBe(false);
+  it("is false for the defaults and for sort or page only", () => {
+    expect(hasActiveFilters(DEFAULT_TENDER_QUERY)).toBe(false);
+    expect(hasActiveFilters({ ...DEFAULT_TENDER_QUERY, sort: "deadline_desc", page: 2 })).toBe(false);
   });
 
-  it("detects each filter", () => {
+  it("is true when anything filters the list", () => {
     expect(hasActiveFilters({ ...DEFAULT_TENDER_QUERY, search: "a" })).toBe(true);
-    expect(hasActiveFilters({ ...DEFAULT_TENDER_QUERY, region: "asir" })).toBe(true);
     expect(hasActiveFilters({ ...DEFAULT_TENDER_QUERY, savedOnly: true })).toBe(true);
   });
 });

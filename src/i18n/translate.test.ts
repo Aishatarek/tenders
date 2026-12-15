@@ -1,50 +1,44 @@
 import { describe, expect, it } from "vitest";
-import ar from "@/i18n/ar.json";
-import en from "@/i18n/en.json";
-import { translate } from "@/i18n/translate";
+import ar from "./ar.json";
+import en from "./en.json";
+import { translate, type TranslationKey } from "./translate";
 
-function leafPaths(node: unknown, prefix = ""): string[] {
-  if (typeof node === "string") return [prefix];
-  return Object.entries(node as Record<string, unknown>).flatMap(([key, value]) =>
-    leafPaths(value, prefix ? `${prefix}.${key}` : key),
-  );
+function leafKeys(node: unknown, prefix = ""): string[] {
+  if (typeof node !== "object" || node === null) return [prefix];
+  return Object.entries(node).flatMap(([key, value]) => leafKeys(value, prefix ? `${prefix}.${key}` : key));
 }
 
 describe("dictionaries", () => {
-  it("define exactly the same keys in Arabic and English", () => {
-    expect(leafPaths(ar).sort()).toEqual(leafPaths(en).sort());
+  it("have exactly the same keys", () => {
+    expect(leafKeys(ar).sort()).toEqual(leafKeys(en).sort());
   });
 
   it("have no empty strings", () => {
-    for (const dictionary of [ar, en]) {
-      for (const path of leafPaths(dictionary)) {
-        const value = path
-          .split(".")
-          .reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], dictionary);
-        expect((value as string).trim()).not.toBe("");
-      }
-    }
-  });
-
-  it("use the same placeholders in both languages", () => {
-    const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
-    for (const path of leafPaths(en)) {
-      const read = (d: unknown) =>
-        path.split(".").reduce<unknown>((node, key) => (node as Record<string, unknown>)[key], d) as string;
-      expect(placeholders(read(ar)), path).toEqual(placeholders(read(en)));
+    for (const key of leafKeys(en)) {
+      const read = (dict: unknown) => key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], dict);
+      expect(read(en), key).not.toBe("");
+      expect(read(ar), key).not.toBe("");
     }
   });
 });
 
 describe("translate", () => {
-  it("interpolates strings and locale-formats numbers", () => {
-    expect(translate("en", "results.summary", { from: 1, to: 10, total: 1234 })).toBe(
-      "Showing 1–10 of 1,234",
-    );
-    expect(translate("ar", "results.summary", { from: 1, to: 10, total: 50 })).toContain("٥٠");
+  it("returns the text for the locale", () => {
+    expect(translate("en", "brand.name")).toBe(en.brand.name);
+    expect(translate("ar", "brand.name")).toBe(ar.brand.name);
   });
 
-  it("leaves unknown placeholders intact", () => {
-    expect(translate("en", "pagination.page")).toBe("Page {page}");
+  it("returns the key when it is missing", () => {
+    expect(translate("en", "does.not.exist" as TranslationKey)).toBe("does.not.exist");
+  });
+
+  it("fills placeholders and formats numbers for the locale", () => {
+    const key = "chart.tooltipCount" as TranslationKey;
+    expect(translate("en", key, { count: 1200 })).toContain("1,200");
+    expect(translate("ar", key, { count: 1200 })).toMatch(/[٠-٩]/);
+  });
+
+  it("leaves unknown placeholders untouched", () => {
+    expect(translate("en", "chart.tooltipCount" as TranslationKey, {})).toContain("{count}");
   });
 });

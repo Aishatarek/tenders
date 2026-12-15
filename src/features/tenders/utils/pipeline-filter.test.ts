@@ -1,77 +1,69 @@
 import { describe, expect, it } from "vitest";
-import { filterTenders } from "./pipeline";
 import { DEFAULT_TENDER_QUERY, type TenderQuery } from "./query-params";
+import { filterTenders, normalizeSearchText } from "./pipeline";
 import { makeTender } from "./test-fixtures";
 
 const tenders = [
-  makeTender({
-    id: "A",
-    title: { ar: "توريد أجهزة حاسب آلي", en: "Supply of Computers" },
-    category: "it",
-    status: "open",
-    region: "riyadh",
-  }),
+  makeTender({ id: "A", title: { ar: "توريد أجهزة حاسب", en: "Computer supply" } }),
   makeTender({
     id: "B",
-    title: { ar: "إنشاء مدرسة ابتدائية", en: "Construction of a Primary School" },
     category: "construction",
     status: "closed",
-    region: "asir",
+    region: "makkah",
+    title: { ar: "إنشاء مدرسة", en: "School construction" },
   }),
   makeTender({
     id: "C",
-    title: { ar: "صيانة مستشفى", en: "Hospital maintenance" },
-    category: "maintenance",
-    status: "open",
-    region: "asir",
+    category: "healthcare",
+    region: "makkah",
+    title: { ar: "خدمات صحية", en: "Health services" },
   }),
 ];
 
-const ids = (query: Partial<TenderQuery>, locale: "ar" | "en" = "en", saved: string[] = []) =>
-  filterTenders(tenders, { ...DEFAULT_TENDER_QUERY, ...query }, {
-    locale,
-    savedIds: new Set(saved),
-  }).map((t) => t.id);
+const query = (patch: Partial<TenderQuery>): TenderQuery => ({ ...DEFAULT_TENDER_QUERY, ...patch });
+const context = { locale: "en" as const, savedIds: new Set<string>() };
+const ids = (list: readonly { id: string }[]) => list.map((tender) => tender.id);
+
+describe("normalizeSearchText", () => {
+  it("folds Arabic letter variants, diacritics and digits", () => {
+    expect(normalizeSearchText("أَحمد")).toBe("احمد");
+    expect(normalizeSearchText("مدرسة")).toBe(normalizeSearchText("مدرسه"));
+    expect(normalizeSearchText("٢٠٢٦")).toBe("2026");
+  });
+
+  it("lowercases and collapses whitespace", () => {
+    expect(normalizeSearchText("  Hello   WORLD ")).toBe("hello world");
+  });
+});
 
 describe("filterTenders", () => {
-  it("returns everything when no filter is set", () => {
-    expect(ids({})).toEqual(["A", "B", "C"]);
+  it("returns everything for the default query", () => {
+    expect(ids(filterTenders(tenders, DEFAULT_TENDER_QUERY, context))).toEqual(["A", "B", "C"]);
   });
 
-  it("searches case-insensitively", () => {
-    expect(ids({ search: "COMPUTERS" })).toEqual(["A"]);
-    expect(ids({ search: "primary school" })).toEqual(["B"]);
+  it("searches the title in the current language only", () => {
+    expect(ids(filterTenders(tenders, query({ search: "school" }), context))).toEqual(["B"]);
+    expect(ids(filterTenders(tenders, query({ search: "مدرسة" }), context))).toEqual([]);
+    expect(
+      ids(filterTenders(tenders, query({ search: "مدرسة" }), { ...context, locale: "ar" })),
+    ).toEqual(["B"]);
   });
 
-  it("handles leading, trailing and repeated whitespace", () => {
-    expect(ids({ search: "   supply    of   " })).toEqual(["A"]);
-    expect(ids({ search: "   " })).toEqual(["A", "B", "C"]);
+  it("requires every search word to match", () => {
+    expect(ids(filterTenders(tenders, query({ search: "computer supply" }), context))).toEqual(["A"]);
+    expect(ids(filterTenders(tenders, query({ search: "computer school" }), context))).toEqual([]);
   });
 
-  it("requires every term to match", () => {
-    expect(ids({ search: "school computers" })).toEqual([]);
+  it("combines category, status and region filters", () => {
+    expect(ids(filterTenders(tenders, query({ region: "makkah" }), context))).toEqual(["B", "C"]);
+    expect(
+      ids(filterTenders(tenders, query({ region: "makkah", status: "closed" }), context)),
+    ).toEqual(["B"]);
+    expect(ids(filterTenders(tenders, query({ category: "healthcare" }), context))).toEqual(["C"]);
   });
 
-  it("searches only the active language", () => {
-    expect(ids({ search: "مدرسة" }, "en")).toEqual([]);
-    expect(ids({ search: "مدرسة" }, "ar")).toEqual(["B"]);
-    expect(ids({ search: "school" }, "ar")).toEqual([]);
-  });
-
-  it("unifies Arabic spelling variants and diacritics", () => {
-    expect(ids({ search: "انشاء" }, "ar")).toEqual(["B"]); // إ vs ا
-    expect(ids({ search: "مَدْرَسَة" }, "ar")).toEqual(["B"]); // tashkeel
-    expect(ids({ search: "مستشفي" }, "ar")).toEqual(["C"]); // ى vs ي
-  });
-
-  it("combines all filters with AND", () => {
-    expect(ids({ region: "asir", status: "open" })).toEqual(["C"]);
-    expect(ids({ region: "asir", status: "open", category: "it" })).toEqual([]);
-    expect(ids({ region: "asir", search: "hospital" })).toEqual(["C"]);
-  });
-
-  it("filters to saved tenders only", () => {
-    expect(ids({ savedOnly: true }, "en", ["B", "Z"])).toEqual(["B"]);
-    expect(ids({ savedOnly: true }, "en", [])).toEqual([]);
+  it("keeps only saved tenders when asked", () => {
+    const saved = { ...context, savedIds: new Set(["C"]) };
+    expect(ids(filterTenders(tenders, query({ savedOnly: true }), saved))).toEqual(["C"]);
   });
 });

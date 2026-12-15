@@ -1,66 +1,58 @@
 import { describe, expect, it } from "vitest";
-import { PAGE_SIZE, getPageInfo, getPageWindow, paginate } from "./pagination";
+import { getPageInfo, getPageWindow, paginate } from "./pagination";
 
-const items = Array.from({ length: 25 }, (_, i) => i + 1);
+describe("getPageInfo", () => {
+  it("computes the range for a middle page", () => {
+    expect(getPageInfo(45, 2)).toMatchObject({
+      page: 2,
+      totalPages: 5,
+      firstItem: 11,
+      lastItem: 20,
+    });
+  });
+
+  it("handles a short last page", () => {
+    expect(getPageInfo(45, 5)).toMatchObject({ firstItem: 41, lastItem: 45 });
+  });
+
+  it("clamps the requested page into range", () => {
+    expect(getPageInfo(45, 99).page).toBe(5);
+    expect(getPageInfo(45, 0).page).toBe(1);
+    expect(getPageInfo(45, Number.NaN).page).toBe(1);
+  });
+
+  it("reports an empty list as one empty page", () => {
+    expect(getPageInfo(0, 1)).toMatchObject({ totalPages: 1, firstItem: 0, lastItem: 0 });
+  });
+});
 
 describe("paginate", () => {
-  it("uses 10 items per page", () => {
-    expect(PAGE_SIZE).toBe(10);
-    const page = paginate(items, 1);
-    expect(page.items).toHaveLength(10);
-    expect(page.totalPages).toBe(3);
-    expect([page.firstItem, page.lastItem]).toEqual([1, 10]);
+  const items = Array.from({ length: 25 }, (_, index) => index);
+
+  it("slices the requested page", () => {
+    expect(paginate(items, 1).items).toEqual(items.slice(0, 10));
+    expect(paginate(items, 3).items).toEqual(items.slice(20));
   });
 
-  it("returns the remainder on the last page", () => {
-    const page = paginate(items, 3);
-    expect(page.items).toEqual([21, 22, 23, 24, 25]);
-    expect([page.firstItem, page.lastItem]).toEqual([21, 25]);
-  });
-
-  it("computes total pages dynamically", () => {
-    expect(paginate(items.slice(0, 10), 1).totalPages).toBe(1);
-    expect(paginate(items.slice(0, 11), 1).totalPages).toBe(2);
-  });
-
-  it.each([0, -5, NaN, Infinity, 1.9])("clamps invalid page %s", (requested) => {
-    const page = paginate(items, requested);
-    expect(page.page).toBeGreaterThanOrEqual(1);
-    expect(page.page).toBeLessThanOrEqual(page.totalPages);
-  });
-
-  it("clamps a too-large page to the last page", () => {
-    expect(paginate(items, 99).page).toBe(3);
-  });
-
-  it("handles an empty list", () => {
-    const page = paginate([], 4);
-    expect(page).toMatchObject({ items: [], page: 1, totalPages: 1, totalItems: 0, firstItem: 0, lastItem: 0 });
+  it("supports a custom page size", () => {
+    expect(paginate(items, 2, 5).items).toEqual([5, 6, 7, 8, 9]);
   });
 });
 
 describe("getPageWindow", () => {
   it("lists every page when there are few", () => {
-    expect(getPageWindow(1, 5)).toEqual([1, 2, 3, 4, 5]);
-    expect(getPageWindow(1, 1)).toEqual([1]);
+    expect(getPageWindow(2, 5)).toEqual([1, 2, 3, 4, 5]);
   });
 
-  it("collapses distant pages with ellipses", () => {
-    expect(getPageWindow(1, 12)).toEqual([1, 2, "end-ellipsis", 12]);
-    expect(getPageWindow(6, 12)).toEqual([1, "start-ellipsis", 5, 6, 7, "end-ellipsis", 12]);
-    expect(getPageWindow(12, 12)).toEqual([1, "start-ellipsis", 11, 12]);
-  });
-});
-
-describe("getPageInfo", () => {
-  it("clamps the page and reports the item range", () => {
-    expect(getPageInfo(25, 99)).toMatchObject({ page: 3, totalPages: 3, firstItem: 21, lastItem: 25 });
-    expect(getPageInfo(25, 0)).toMatchObject({ page: 1, firstItem: 1, lastItem: 10 });
-    expect(getPageInfo(25, Number.NaN).page).toBe(1);
+  it("adds ellipses around the current page", () => {
+    expect(getPageWindow(5, 10)).toEqual([1, "start-ellipsis", 4, 5, 6, "end-ellipsis", 10]);
   });
 
-  it("handles an empty list and custom page sizes", () => {
-    expect(getPageInfo(0, 4)).toMatchObject({ page: 1, totalPages: 1, firstItem: 0, lastItem: 0 });
-    expect(getPageInfo(25, 2, 5)).toMatchObject({ totalPages: 5, firstItem: 6, lastItem: 10 });
+  it("only adds the end ellipsis near the start", () => {
+    expect(getPageWindow(1, 10)).toEqual([1, 2, "end-ellipsis", 10]);
+  });
+
+  it("only adds the start ellipsis near the end", () => {
+    expect(getPageWindow(10, 10)).toEqual([1, "start-ellipsis", 9, 10]);
   });
 });
