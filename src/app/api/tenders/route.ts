@@ -1,16 +1,15 @@
 import { connection, NextResponse } from "next/server";
-import { readTenders } from "@/features/tenders/services/server";
+import { getTenders } from "@/features/tenders/server";
 import type {
   ApiErrorResponse,
   TendersResponse,
 } from "@/features/tenders/types";
 
 export async function GET() {
-  // Opt out of build-time prerendering so the file is read per request.
   await connection();
 
   try {
-    const tenders = await readTenders();
+    const tenders = await getTenders();
     return NextResponse.json<TendersResponse>({
       data: tenders,
       meta: { total: tenders.length },

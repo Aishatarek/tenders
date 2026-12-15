@@ -1,22 +1,19 @@
-"use client";
-
 import type { ReactNode } from "react";
-import { useLocale } from "@/features/locale";
+import { getTranslator } from "@/i18n/server";
 import { AppSidebar } from "./app-sidebar";
 import { AppTopBar } from "./app-top-bar";
 
-export function AppShell({ children }: { children: ReactNode }) {
-  const { t } = useLocale();
+export async function AppShell({ children }: { children: ReactNode }) {
+  const { t } = await getTranslator();
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       <a
         href="#main-content"
-        className="sr-only z-50 rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
+        className="sr-only z-50 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4"
       >
         {t("header.skipToContent")}
       </a>
-      {/* First in the grid, so it sits on the start side: right in Arabic, left in English. */}
       <AppSidebar />
       <div className="flex min-w-0 flex-col">
         <AppTopBar />
